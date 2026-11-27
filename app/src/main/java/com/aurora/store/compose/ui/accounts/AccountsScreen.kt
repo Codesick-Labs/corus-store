@@ -1,0 +1,590 @@
+/*
+ * SPDX-FileCopyrightText: 2025 The Calyx Institute
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package com.aurora.store.compose.ui.accounts
+
+import android.accounts.AccountManager
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewWrapper
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import com.aurora.Constants.URL_DISCLAIMER
+import com.aurora.Constants.URL_LICENSE
+import com.aurora.Constants.URL_TOS
+import com.aurora.extensions.browse
+import com.aurora.store.BuildConfig
+import com.aurora.store.R
+import com.aurora.store.compose.composable.CorusConfirmDialog
+import com.aurora.store.compose.composable.CorusContextHeader
+import com.aurora.store.compose.composable.CorusIconAction
+import com.aurora.store.compose.composable.corusFocusSurface
+import com.aurora.store.compose.composable.corusTvClickable
+import com.aurora.store.compose.navigation.Destination
+import com.aurora.store.compose.preview.ThemePreviewProvider
+import com.aurora.store.compose.theme.CorusRadius
+import com.aurora.store.compose.theme.CorusSpace
+import com.aurora.store.compose.theme.CorusType
+import com.aurora.store.compose.ui.commons.LoadingDialog
+import com.aurora.store.compose.ui.sheets.AccountActionsSheet
+import com.aurora.store.data.room.account.Account
+import com.aurora.store.util.MicroGAuth
+import com.aurora.store.util.RestartUtil
+import com.aurora.store.viewmodel.accounts.AccountsViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AccountsScreen(
+    onNavigateTo: (Destination) -> Unit,
+    viewModel: AccountsViewModel = hiltViewModel()
+) {
+    val context = LocalContext.current
+    val activity = LocalActivity.current
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    var showAddSheet by remember { mutableStateOf(false) }
+    var selectedAccount by remember { mutableStateOf<Account?>(null) }
+    var accountToRemove by remember { mutableStateOf<Account?>(null) }
+    var accountToSetDefault by remember { mutableStateOf<Account?>(null) }
+    var isSwitchingDefault by remember { mutableStateOf(false) }
+    var isAddingAccount by remember { mutableStateOf(false) }
+    var isRefreshing by remember { mutableStateOf(false) }
+
+    val nativeProviderInstalled = MicroGAuth.isInstalled(context)
+    val canNativeLogin = nativeProviderInstalled && MicroGAuth.isEnabled(context)
+
+    val accountChooserLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val accountName = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+        when {
+            accountName.isNullOrBlank() -> isAddingAccount = false
+            accounts.any { it.email.equals(accountName, ignoreCase = true) } -> {
+                isAddingAccount = false
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.account_exists),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            else -> viewModel.addSystemAccount(accountName, activity)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.switched.collect { ok ->
+            if (ok) {
+                RestartUtil.restart(context)
+            } else {
+                isSwitchingDefault = false
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.account_switch_failed),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.removeResult.collect { result ->
+            when (result) {
+                AccountsViewModel.RemoveResult.LOGGED_OUT -> onNavigateTo(Destination.Splash())
+                AccountsViewModel.RemoveResult.RESTART -> RestartUtil.restart(context)
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.addResult.collect { result ->
+            isAddingAccount = false
+            when (result) {
+                AccountsViewModel.AddResult.ADDED -> Unit
+                AccountsViewModel.AddResult.SIGNED_IN -> RestartUtil.restart(context)
+                AccountsViewModel.AddResult.FAILED -> Toast.makeText(
+                    context,
+                    context.getString(R.string.account_add_failed),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshResult.collect { failures ->
+            isRefreshing = false
+            val message = if (failures == 0) {
+                context.getString(R.string.account_refresh_done)
+            } else {
+                context.resources.getQuantityString(
+                    R.plurals.account_refresh_failed,
+                    failures,
+                    failures
+                )
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    ScreenContent(
+        accounts = accounts,
+        onAccountClick = { selectedAccount = it },
+        onAddAccount = { showAddSheet = true },
+        onRefreshAll = {
+            isRefreshing = true
+            viewModel.refreshAll(activity)
+        }
+    )
+
+    selectedAccount?.let { account ->
+        AccountActionsSheet(
+            account = account,
+            onSetDefault = {
+                selectedAccount = null
+                accountToSetDefault = account
+            },
+            onRemove = {
+                selectedAccount = null
+                accountToRemove = account
+            },
+            onDismiss = { selectedAccount = null }
+        )
+    }
+
+    accountToSetDefault?.let { account ->
+        CorusConfirmDialog(
+            title = stringResource(R.string.account_set_default_title),
+            message = stringResource(R.string.account_set_default_message),
+            confirmLabel = stringResource(R.string.action_restart),
+            dismissLabel = stringResource(R.string.action_cancel),
+            onConfirm = {
+                accountToSetDefault = null
+                isSwitchingDefault = true
+                viewModel.setDefault(account)
+            },
+            onDismiss = { accountToSetDefault = null }
+        )
+    }
+
+    if (isSwitchingDefault) {
+        LoadingDialog(message = stringResource(R.string.account_switching))
+    }
+
+    if (isAddingAccount) {
+        LoadingDialog(message = stringResource(R.string.account_adding))
+    }
+
+    if (isRefreshing) {
+        LoadingDialog(message = stringResource(R.string.account_refreshing))
+    }
+
+    accountToRemove?.let { account ->
+        val isLast = accounts.size <= 1
+        val name = if (account.isAnonymous) {
+            stringResource(R.string.account_anonymous)
+        } else {
+            account.displayName ?: account.email
+        }
+        CorusConfirmDialog(
+            title = stringResource(R.string.account_remove_title),
+            message = if (isLast) {
+                stringResource(R.string.account_remove_last_message)
+            } else {
+                stringResource(R.string.account_remove_message, name)
+            },
+            confirmLabel = stringResource(R.string.account_remove),
+            dismissLabel = stringResource(R.string.action_cancel),
+            onConfirm = {
+                accountToRemove = null
+                viewModel.remove(account)
+            },
+            onDismiss = { accountToRemove = null }
+        )
+    }
+
+    if (showAddSheet) {
+        val deviceEmails by produceState(initialValue = emptyList()) {
+            value = viewModel.discoverableEmails()
+        }
+
+        ModalBottomSheet(
+            onDismissRequest = { showAddSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = CorusSpace.GutterMD)
+            ) {
+                Text(
+                    text = stringResource(R.string.account_add),
+                    style = CorusType.HeadlineMd,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(
+                        horizontal = CorusSpace.GutterLG,
+                        vertical = CorusSpace.GutterMD
+                    )
+                )
+
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    modifier = Modifier.padding(bottom = CorusSpace.GutterXS)
+                )
+
+                if (deviceEmails.isNotEmpty()) {
+                    SectionLabel(text = stringResource(R.string.account_add_device))
+                    deviceEmails.forEach { email ->
+                        AddOptionRow(
+                            iconRes = R.drawable.ic_account,
+                            label = email,
+                            onClick = {
+                                showAddSheet = false
+                                isAddingAccount = true
+                                viewModel.addSystemAccount(email, activity)
+                            }
+                        )
+                    }
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(vertical = CorusSpace.GutterXS)
+                    )
+                }
+
+                AddOptionRow(
+                    iconRes = R.drawable.ic_account,
+                    label = stringResource(
+                        when {
+                            canNativeLogin -> R.string.account_add_google
+                            nativeProviderInstalled -> R.string.account_native_settings
+                            else -> R.string.account_native_missing_label
+                        }
+                    ),
+                    onClick = {
+                        showAddSheet = false
+                        when {
+                            canNativeLogin -> {
+                                isAddingAccount = true
+                                runCatching { MicroGAuth.accountChooserIntent() }
+                                    .onSuccess { intent -> accountChooserLauncher.launch(intent) }
+                                    .onFailure {
+                                        isAddingAccount = false
+                                        Toast.makeText(
+                                            context,
+                                            R.string.account_native_settings,
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                            }
+
+                            nativeProviderInstalled -> onNavigateTo(Destination.NetworkPreference)
+
+                            else -> Toast.makeText(
+                                context,
+                                R.string.account_native_missing_status,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                )
+
+                if (BuildConfig.SHOW_ANONYMOUS_LOGIN && accounts.none { it.isAnonymous }) {
+                    AddOptionRow(
+                        iconRes = R.drawable.ic_anonymous,
+                        label = stringResource(R.string.account_add_anonymous),
+                        onClick = {
+                            showAddSheet = false
+                            isAddingAccount = true
+                            viewModel.addAnonymousAccount()
+                        }
+                    )
+                }
+
+                Spacer(Modifier.navigationBarsPadding())
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ScreenContent(
+    accounts: List<Account> = emptyList(),
+    onAccountClick: (Account) -> Unit = {},
+    onAddAccount: () -> Unit = {},
+    onRefreshAll: () -> Unit = {}
+) {
+    val activity = LocalActivity.current as? ComponentActivity
+
+    Scaffold(
+        topBar = {
+            CorusContextHeader(
+                title = stringResource(R.string.title_account_manager),
+                backLabel = stringResource(R.string.action_back),
+                actionLabel = stringResource(R.string.account_add),
+                onBack = { activity?.onBackPressedDispatcher?.onBackPressed() },
+                onAction = onAddAccount
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize()
+                .widthIn(max = 1024.dp)
+                .padding(horizontal = CorusSpace.PageMargin)
+                .padding(bottom = CorusSpace.GutterLG),
+            verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.account_count,
+                        accounts.size,
+                        accounts.size
+                    ),
+                    style = CorusType.HeadlineMd,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                OverflowMenu(onRefreshAll = onRefreshAll)
+            }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+            ) {
+                items(items = accounts, key = { it.id }) { account ->
+                    AccountCard(
+                        account = account,
+                        onClick = { onAccountClick(account) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Corus surface-container account card with label/body copy and a default badge. */
+@Composable
+private fun AccountCard(account: Account, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .corusFocusSurface(
+                focused = focused,
+                shape = RoundedCornerShape(CorusRadius.LG),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            )
+            .corusTvClickable(onClick = onClick)
+            .onFocusChanged { focused = it.isFocused }
+            .padding(CorusSpace.GutterMD),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+    ) {
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .crossfade(true)
+                .data(account.profilePicUrl ?: R.mipmap.ic_launcher)
+                .build(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .requiredSize(48.dp)
+                .clip(CircleShape)
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterXS)
+        ) {
+            Text(
+                text = if (account.isAnonymous) {
+                    stringResource(R.string.account_anonymous)
+                } else {
+                    account.displayName ?: account.email
+                },
+                style = CorusType.TitleMd,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = account.email,
+                style = CorusType.BodyMd,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (account.isDefault) {
+            Text(
+                text = stringResource(R.string.account_default),
+                style = CorusType.LabelSm,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(horizontal = CorusSpace.GutterSM, vertical = CorusSpace.GutterXS)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text = text,
+        style = CorusType.LabelSm,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(
+            horizontal = CorusSpace.GutterLG,
+            vertical = CorusSpace.GutterXS
+        )
+    )
+}
+
+@Composable
+private fun AddOptionRow(iconRes: Int, label: String, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .corusFocusSurface(
+                focused = focused,
+                shape = RoundedCornerShape(CorusRadius.LG),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            )
+            .corusTvClickable(onClick = onClick)
+            .onFocusChanged { focused = it.isFocused }
+            .padding(horizontal = CorusSpace.GutterMD, vertical = CorusSpace.GutterSM),
+        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.requiredSize(24.dp)
+        )
+        Text(
+            text = label,
+            style = CorusType.BodyMd,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun OverflowMenu(onRefreshAll: () -> Unit) {
+    val context = LocalContext.current
+    var expanded by remember { mutableStateOf(false) }
+    val links = mapOf(
+        R.string.menu_terms to URL_TOS,
+        R.string.menu_disclaimer to URL_DISCLAIMER,
+        R.string.menu_license to URL_LICENSE
+    )
+
+    Box {
+        CorusIconAction(
+            iconRes = R.drawable.ic_more_vert,
+            labelRes = R.string.menu,
+            onClick = { expanded = true }
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        text = stringResource(R.string.account_refresh_all),
+                        style = CorusType.LabelLg
+                    )
+                },
+                onClick = {
+                    expanded = false
+                    onRefreshAll()
+                }
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            links.forEach { (label, url) ->
+                DropdownMenuItem(
+                    text = { Text(text = stringResource(label), style = CorusType.LabelLg) },
+                    onClick = {
+                        expanded = false
+                        context.browse(url)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@PreviewWrapper(ThemePreviewProvider::class)
+@Preview
+@Composable
+private fun AccountsScreenPreview() {
+    ScreenContent()
+}

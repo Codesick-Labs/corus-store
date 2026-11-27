@@ -1,0 +1,248 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Aurora OSS
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package com.aurora.store.compose.composable
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewWrapper
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.aurora.store.compose.composable.app.CorusCardWidth
+import com.aurora.store.compose.preview.ThemePreviewProvider
+import com.aurora.store.compose.theme.CorusRadius
+import com.aurora.store.compose.theme.CorusSize
+import com.aurora.store.compose.theme.CorusSpace
+
+@Composable
+fun shimmerBrush(): Brush {
+    val base = MaterialTheme.colorScheme.onSurface
+    val colors = listOf(
+        base.copy(alpha = 0.08f),
+        base.copy(alpha = 0.20f),
+        base.copy(alpha = 0.08f)
+    )
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val offset by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_offset"
+    )
+    val x = offset * 1200f
+    return Brush.linearGradient(
+        colors = colors,
+        start = Offset(x - 400f, 0f),
+        end = Offset(x, 400f)
+    )
+}
+
+@Composable
+private fun ShimmerBlock(modifier: Modifier, radius: Dp = CorusRadius.SM) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(radius))
+            .background(shimmerBrush())
+    )
+}
+
+@Composable
+private fun ShimmerTextStack(modifier: Modifier = Modifier, widthFractions: List<Float>) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterXS)
+    ) {
+        widthFractions.forEach { fraction ->
+            ShimmerBlock(
+                modifier = Modifier
+                    .fillMaxWidth(fraction)
+                    .height(14.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShimmerListRow(showTrailing: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = CorusSpace.GutterLG,
+                vertical = CorusSpace.GutterSM
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+    ) {
+        ShimmerBlock(
+            modifier = Modifier.requiredSize(CorusSpace.GutterMD * 4),
+            radius = CorusRadius.MD
+        )
+        ShimmerTextStack(
+            modifier = Modifier.weight(1f),
+            widthFractions = listOf(0.7f, 0.5f, 0.5f)
+        )
+        if (showTrailing) {
+            ShimmerBlock(
+                modifier = Modifier
+                    .width(CorusSpace.PageMargin * 2)
+                    .height(CorusSize.ButtonHeight),
+                radius = CorusRadius.Full
+            )
+        }
+    }
+}
+
+@Composable
+internal fun ShimmerAppRow() {
+    ShimmerListRow(showTrailing = false)
+}
+
+@Composable
+internal fun ShimmerUpdateItem() {
+    ShimmerListRow(showTrailing = true)
+}
+
+@Composable
+internal fun ShimmerCategoryRow() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = CorusSpace.GutterLG,
+                vertical = CorusSpace.GutterMD
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
+    ) {
+        ShimmerBlock(
+            modifier = Modifier.requiredSize(CorusSpace.GutterMD * 3),
+            radius = CorusRadius.MD
+        )
+        ShimmerBlock(
+            modifier = Modifier
+                .weight(1f)
+                .height(24.dp)
+        )
+    }
+}
+
+@Composable
+internal fun ShimmerCarouselSection() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(all = CorusSpace.GutterMD),
+        verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+    ) {
+        ShimmerBlock(
+            modifier = Modifier
+                .fillMaxWidth(0.42f)
+                .height(22.dp)
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
+        ) {
+            repeat(4) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterXS)
+                ) {
+                    ShimmerBlock(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f),
+                        radius = CorusRadius.MD
+                    )
+                    ShimmerBlock(
+                        modifier = Modifier
+                            .fillMaxWidth(0.75f)
+                            .height(20.dp)
+                    )
+                    ShimmerBlock(
+                        modifier = Modifier
+                            .fillMaxWidth(0.5f)
+                            .height(20.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ShimmerAppListItem() {
+    ShimmerBlock(
+        modifier = Modifier
+            .padding(CorusSpace.GutterXS)
+            .width(CorusCardWidth)
+            .aspectRatio(16f / 9f),
+        radius = CorusRadius.MD
+    )
+}
+
+@PreviewWrapper(ThemePreviewProvider::class)
+@Preview(showBackground = true)
+@Composable
+private fun ShimmerCategoryRowPreview() {
+    ShimmerCategoryRow()
+}
+
+@PreviewWrapper(ThemePreviewProvider::class)
+@Preview(showBackground = true)
+@Composable
+private fun ShimmerAppRowPreview() {
+    ShimmerAppRow()
+}
+
+@PreviewWrapper(ThemePreviewProvider::class)
+@Preview(showBackground = true)
+@Composable
+private fun ShimmerUpdateItemPreview() {
+    ShimmerUpdateItem()
+}
+
+@PreviewWrapper(ThemePreviewProvider::class)
+@Preview(showBackground = true)
+@Composable
+private fun ShimmerCarouselSectionPreview() {
+    ShimmerCarouselSection()
+}
+
+@PreviewWrapper(ThemePreviewProvider::class)
+@Preview(showBackground = true)
+@Composable
+private fun ShimmerAppListItemPreview() {
+    ShimmerAppListItem()
+}

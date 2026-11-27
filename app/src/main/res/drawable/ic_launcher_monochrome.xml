@@ -1,0 +1,16 @@
+<!--
+  ~ Corus Store monochrome adaptive icon.
+  ~ Based on Aurora Store (GPL-3.0-or-later), Copyright (C) 2021 Rahul Kumar Patel.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M78,30A30,30 0 1,0 78,78"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="13"
+        android:strokeLineCap="round" />
+</vector>

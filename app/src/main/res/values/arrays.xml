@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Aurora Store
+  ~  Copyright (C) 2021, Rahul Kumar Patel <whyorean@gmail.com>
+  ~  Copyright (C) 2023, grrfe <grrfe@420blaze.it>
+  ~
+  ~  Aurora Store is free software: you can redistribute it and/or modify
+  ~  it under the terms of the GNU General Public License as published by
+  ~  the Free Software Foundation, either version 2 of the License, or
+  ~  (at your option) any later version.
+  ~
+  ~  Aurora Store is distributed in the hope that it will be useful,
+  ~  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~  GNU General Public License for more details.
+  ~
+  ~  You should have received a copy of the GNU General Public License
+  ~  along with Aurora Store.  If not, see <http://www.gnu.org/licenses/>.
+  ~
+  -->
+
+<resources>
+    <string-array name="pref_updates_auto">
+        <item>@string/pref_updates_auto_off</item>
+        <item>@string/pref_updates_auto_notify</item>
+        <item>@string/pref_updates_auto_install</item>
+    </string-array>
+
+    <string-array name="pref_updates_check_frequency_options">
+        <item>@string/pref_updates_check_frequency_3h</item>
+        <item>@string/pref_updates_check_frequency_6h</item>
+        <item>@string/pref_updates_check_frequency_12h</item>
+        <item>@string/pref_updates_check_frequency_24h</item>
+        <item>@string/pref_updates_check_frequency_3d</item>
+        <item>@string/pref_updates_check_frequency_7d</item>
+        <item>@string/pref_updates_check_frequency_15d</item>
+    </string-array>
+
+    <string-array name="link_urls">
+        <item>https://github.com/Codesick-Labs/corus-store#readme</item>
+        <item>https://github.com/Codesick-Labs/corus-store/blob/main/DISTRIBUTION.md</item>
+        <item>https://github.com/Codesick-Labs/corus-store</item>
+        <item>https://www.gnu.org/licenses/gpl-3.0.html</item>
+        <item>https://github.com/Codesick-Labs/corus-store/blob/main/POLICY.md</item>
+        <item>https://github.com/Codesick-Labs/corus-store/blob/main/DISCLAIMER.md</item>
+    </string-array>
+
+    <string-array name="link_titles">
+        <item>@string/title_about</item>
+        <item>@string/faqs_title</item>
+        <item>@string/source_code_title</item>
+        <item>@string/menu_license</item>
+        <item>@string/privacy_policy_title</item>
+        <item>@string/menu_disclaimer</item>
+    </string-array>
+
+    <string-array name="link_subtitle">
+        <item>@string/corus_about_subtitle</item>
+        <item>@string/corus_guide_subtitle</item>
+        <item>@string/corus_source_subtitle</item>
+        <item>@string/license_subtitle</item>
+        <item>@string/corus_privacy_subtitle</item>
+        <item>@string/corus_disclaimer_subtitle</item>
+    </string-array>
+
+    <string-array name="pref_theme_style">
+        <item>@string/pref_theme_style_system</item>
+        <item>@string/pref_theme_style_light</item>
+        <item>@string/pref_theme_style_dark</item>
+    </string-array>
+
+    <string-array name="pref_default_tab">
+        <item>@string/title_apps</item>
+        <item>@string/title_games</item>
+        <item>@string/title_updates</item>
+    </string-array>
+
+    <string-array name="filterRatingValues" translatable="false">
+        <item>0</item>
+        <item>1.0</item>
+        <item>2.0</item>
+        <item>3.0</item>
+        <item>4.0</item>
+        <item>4.5</item>
+    </string-array>
+
+    <string-array name="filterRatingLabels" translatable="false">
+        <item>@string/action_filter_all</item>
+        <item> 1★ + </item>
+        <item> 2★ + </item>
+        <item> 3★ + </item>
+        <item> 4★ + </item>
+        <item> 4.5★ + </item>
+    </string-array>
+
+    <string-array name="filterDownloadsValues" translatable="false">
+        <item>0</item>
+        <item>100000</item>
+        <item>1000000</item>
+        <item>10000000</item>
+        <item>50000000</item>
+        <item>100000000</item>
+    </string-array>
+
+    <string-array name="filterDownloadsLabels" translatable="false">
+        <item>@string/action_filter_all</item>
+        <item> 100K + </item>
+        <item> 1M + </item>
+        <item> 10M + </item>
+        <item> 50M + </item>
+        <item> 100M + </item>
+    </string-array>
+
+    <string-array name="pref_vending_version" translatable="false">
+        <item>@string/pref_vending_version_device</item>
+        <item>7.9.80.Q-all [0] [PR] 159305549</item>
+        <item>22.0.17-21 [0] [PR] 332555730</item>
+    </string-array>
+
+    <string-array name="pref_vending_version_codes" translatable="false">
+        <item>-1</item>
+        <item>80798000</item>
+        <item>82201710</item>
+    </string-array>
+</resources>

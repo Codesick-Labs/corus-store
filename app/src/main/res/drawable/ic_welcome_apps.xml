@@ -1,0 +1,76 @@
+<!--
+  ~ Corus Store welcome illustration: apps grid.
+  ~ Original Corus brand artwork, blue / white / black / grey only.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="320dp"
+    android:viewportWidth="320"
+    android:viewportHeight="320">
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M40,40H280V280H40Z" />
+    <!-- App icon 1 -->
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M64,64a12,12 0,0 1,12,-12H100a12,12 0,0 1,12,12V100a12,12 0,0 1,-12,12H76a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#D7E7FF"
+        android:pathData="M80,80a8,8 0,0 1,8,-8H96a8,8 0,0 1,8,8V96a8,8 0,0 1,-8,8H88a8,8 0,0 1,-8,-8Z" />
+    <!-- App icon 2 -->
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M144,64a12,12 0,0 1,12,-12H180a12,12 0,0 1,12,12V100a12,12 0,0 1,-12,12H156a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M160,80a8,8 0,0 1,8,-8H176a8,8 0,0 1,8,8V96a8,8 0,0 1,-8,8H168a8,8 0,0 1,-8,-8Z" />
+    <!-- App icon 3 -->
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M224,64a12,12 0,0 1,12,-12H260a12,12 0,0 1,12,12V100a12,12 0,0 1,-12,12H236a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#D7E7FF"
+        android:pathData="M240,80a8,8 0,0 1,8,-8H256a8,8 0,0 1,8,8V96a8,8 0,0 1,-8,8H248a8,8 0,0 1,-8,-8Z" />
+    <!-- App icon 4 -->
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M64,144a12,12 0,0 1,12,-12H100a12,12 0,0 1,12,12V180a12,12 0,0 1,-12,12H76a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M80,160a8,8 0,0 1,8,-8H96a8,8 0,0 1,8,8V176a8,8 0,0 1,-8,8H88a8,8 0,0 1,-8,-8Z" />
+    <!-- App icon 5 -->
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M144,144a12,12 0,0 1,12,-12H180a12,12 0,0 1,12,12V180a12,12 0,0 1,-12,12H156a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#D7E7FF"
+        android:pathData="M160,160a8,8 0,0 1,8,-8H176a8,8 0,0 1,8,8V176a8,8 0,0 1,-8,8H168a8,8 0,0 1,-8,-8Z" />
+    <!-- App icon 6 -->
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M224,144a12,12 0,0 1,12,-12H260a12,12 0,0 1,12,12V180a12,12 0,0 1,-12,12H236a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M240,160a8,8 0,0 1,8,-8H256a8,8 0,0 1,8,8V176a8,8 0,0 1,-8,8H248a8,8 0,0 1,-8,-8Z" />
+    <!-- App icon 7 -->
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M64,224a12,12 0,0 1,12,-12H100a12,12 0,0 1,12,12V260a12,12 0,0 1,-12,12H76a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#D7E7FF"
+        android:pathData="M80,240a8,8 0,0 1,8,-8H96a8,8 0,0 1,8,8V256a8,8 0,0 1,-8,8H88a8,8 0,0 1,-8,-8Z" />
+    <!-- App icon 8 -->
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M144,224a12,12 0,0 1,12,-12H180a12,12 0,0 1,12,12V260a12,12 0,0 1,-12,12H156a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M160,240a8,8 0,0 1,8,-8H176a8,8 0,0 1,8,8V256a8,8 0,0 1,-8,8H168a8,8 0,0 1,-8,-8Z" />
+    <!-- App icon 9 -->
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M224,224a12,12 0,0 1,12,-12H260a12,12 0,0 1,12,12V260a12,12 0,0 1,-12,12H236a12,12 0,0 1,-12,-12Z" />
+    <path
+        android:fillColor="#D7E7FF"
+        android:pathData="M240,240a8,8 0,0 1,8,-8H256a8,8 0,0 1,8,8V256a8,8 0,0 1,-8,8H248a8,8 0,0 1,-8,-8Z" />
+</vector>

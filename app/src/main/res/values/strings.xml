@@ -1,0 +1,1016 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Aurora Store
+  ~  Copyright (C) 2021, Rahul Kumar Patel <whyorean@gmail.com>
+  ~  Copyright (C) 2022, The Calyx Institute
+  ~  Copyright (C) 2023, grrfe <grrfe@420blaze.it>
+  ~
+  ~  Aurora Store is free software: you can redistribute it and/or modify
+  ~  it under the terms of the GNU General Public License as published by
+  ~  the Free Software Foundation, either version 2 of the License, or
+  ~  (at your option) any later version.
+  ~
+  ~  Aurora Store is distributed in the hope that it will be useful,
+  ~  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~  GNU General Public License for more details.
+  ~
+  ~  You should have received a copy of the GNU General Public License
+  ~  along with Aurora Store.  If not, see <http://www.gnu.org/licenses/>.
+  ~
+  -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name" translatable="false">"Corus Store"</string>
+    <string name="title_app_details" translatable="false">"App details"</string>
+    <string name="corus_open_details" translatable="false">"Open details"</string>
+    <string name="corus_fdroid_results" translatable="false">"F-Droid results"</string>
+    <string name="corus_fdroid_apps" translatable="false">"F-Droid apps &amp; games"</string>
+    <string name="corus_source_fdroid" translatable="false">"F-Droid"</string>
+    <string name="corus_github_results" translatable="false">"GitHub releases"</string>
+    <string name="corus_github_apps" translatable="false">"Curated GitHub apps"</string>
+    <string name="corus_source_github" translatable="false">"GitHub"</string>
+    <string name="corus_tagline" translatable="false">"TV app catalog"</string>
+    <string name="corus_featured" translatable="false">"Featured for you"</string>
+    <string name="corus_recommended" translatable="false">"Recommended on Corus"</string>
+    <string name="corus_tv_optimized" translatable="false">"TV-friendly"</string>
+    <string name="corus_no_tv_apps" translatable="false">"No TV-compatible apps found"</string>
+    <string name="corus_tv_signals_found" translatable="false">"Detected"</string>
+    <string name="corus_tv_signals_likely" translatable="false">"Likely"</string>
+    <string name="corus_tv_signals_missing" translatable="false">"Unknown"</string>
+    <string name="corus_tv_apps" translatable="false">"TV apps &amp; games"</string>
+    <string name="corus_browse_categories" translatable="false">"Browse categories"</string>
+    <string name="corus_select_app" translatable="false">"Select an app to see its details"</string>
+    <string name="corus_install_title" translatable="false">"Install %1$s?"</string>
+    <string name="corus_install_message" translatable="false">"Corus will download and install this app on your device."</string>
+    <string name="corus_version_label" translatable="false">"Version"</string>
+    <string name="corus_size_label" translatable="false">"Download size"</string>
+    <string name="corus_permissions_label" translatable="false">"Permissions requested"</string>
+    <string name="corus_app_installed" translatable="false">"App installed"</string>
+    <string name="corus_installed" translatable="false">"Installed"</string>
+    <string name="corus_current_setup" translatable="false">"Current setup"</string>
+    <string name="corus_session" translatable="false">"Session"</string>
+    <string name="corus_installer_enabled" translatable="false">"Enabled"</string>
+    <string name="corus_network_wifi" translatable="false">"Wi-Fi connected"</string>
+    <string name="corus_theme_blue_dark" translatable="false">"Blue / dark"</string>
+    <string name="corus_download_storage" translatable="false">"Downloads storage"</string>
+    <string name="corus_download_history" translatable="false">"%1$d in library"</string>
+    <string name="corus_navigation_map" translatable="false">"Navigation map"</string>
+    <string name="corus_nav_hint" translatable="false">"Every Corus screen reached with the D-pad."</string>
+    <string name="corus_nav_home" translatable="false">"Home → Apps / Games / Updates"</string>
+    <string name="corus_nav_hub" translatable="false">"Hub → Search · Categories · Details · Browse"</string>
+    <string name="corus_nav_library" translatable="false">"Library → Downloads · Installed · Favourites"</string>
+    <string name="corus_nav_setup" translatable="false">"Setup → Settings · Accounts · About · Permissions"</string>
+    <string name="corus_nav_install" translatable="false">"Install → Confirm · Download · Install · Open"</string>
+    <string name="corus_nav_primary" translatable="false">"Primary"</string>
+    <string name="corus_nav_discover" translatable="false">"Discover"</string>
+    <string name="corus_nav_library_group" translatable="false">"Library &amp; setup"</string>
+
+    <!-- Corus UI copy: home, apps and games catalogs -->
+    <string name="view_all" translatable="false">"View all"</string>
+    <string name="title_home" translatable="false">"Home"</string>
+    <string name="home_editor_choice" translatable="false">"Editor's Choice"</string>
+    <string name="home_essential_apps" translatable="false">"Essential TV apps"</string>
+    <string name="home_top_controller_games" translatable="false">"Top controller games"</string>
+    <string name="apps_for_tv_title" translatable="false">"Apps for Android TV"</string>
+    <string name="apps_for_tv_subtitle" translatable="false">"Curated for 10-foot living-room screens"</string>
+    <string name="games_for_tv_title" translatable="false">"Games for Android TV"</string>
+    <string name="games_for_tv_subtitle" translatable="false">"Optimized for D-pad &amp; Bluetooth gamepads"</string>
+    <string name="filter_all_apps" translatable="false">"All apps"</string>
+    <string name="filter_4k_hdr" translatable="false">"4K HDR"</string>
+    <string name="filter_streaming" translatable="false">"Streaming"</string>
+    <string name="filter_music_audio" translatable="false">"Music &amp; Audio"</string>
+    <string name="filter_utilities" translatable="false">"Utilities"</string>
+    <string name="filter_all_games" translatable="false">"All games"</string>
+    <string name="filter_gamepad_required" translatable="false">"Gamepad required"</string>
+    <string name="filter_local_coop" translatable="false">"Local co-op"</string>
+    <string name="filter_racing" translatable="false">"Racing"</string>
+    <string name="filter_strategy" translatable="false">"Strategy"</string>
+    <string name="filter_free_to_play" translatable="false">"Free to play"</string>
+    <string name="featured_app" translatable="false">"Featured App"</string>
+    <string name="featured_game" translatable="false">"Featured Game"</string>
+    <string name="top_free_game" translatable="false">"Top Free Game"</string>
+    <string name="popular_tv_apps" translatable="false">"Popular TV apps"</string>
+    <string name="top_rated_on_tv" translatable="false">"Top rated on TV"</string>
+    <string name="gamepad_required" translatable="false">"Gamepad required"</string>
+    <string name="rated_for" translatable="false">"Rated for %1$s"</string>
+    <string name="local_co_op" translatable="false">"Local co-op"</string>
+
+    <!-- Exact Corus catalog/search labels -->
+    <string name="corus_streaming" translatable="false">"Streaming"</string>
+    <string name="corus_gamepad_games" translatable="false">"Gamepad Games"</string>
+    <string name="corus_music_audio" translatable="false">"Music &amp; Audio"</string>
+    <string name="corus_family" translatable="false">"Family"</string>
+    <string name="corus_utilities" translatable="false">"Utilities"</string>
+    <string name="corus_search_corus" translatable="false">"Search Corus"</string>
+    <string name="corus_search_placeholder" translatable="false">"Search apps, games, or genres..."</string>
+    <string name="corus_all" translatable="false">"All"</string>
+    <string name="corus_gamepad_supported" translatable="false">"Gamepad supported"</string>
+    <string name="corus_streaming_video" translatable="false">"Streaming &amp; Video"</string>
+    <string name="corus_action_arcade" translatable="false">"Action &amp; Arcade"</string>
+    <string name="corus_racing_sports" translatable="false">"Racing &amp; Sports"</string>
+    <string name="corus_music_podcasts" translatable="false">"Music &amp; Podcasts"</string>
+    <string name="corus_family_kids" translatable="false">"Family &amp; Kids"</string>
+    <string name="corus_tools_utilities" translatable="false">"Tools &amp; Utilities"</string>
+    <string name="corus_count_apps" translatable="false">"%1$d apps"</string>
+    <string name="corus_count_games" translatable="false">"%1$d games"</string>
+    <string name="corus_count_titles" translatable="false">"%1$d titles"</string>
+    <string name="corus_featured_app" translatable="false">"Featured App"</string>
+    <string name="corus_featured_game" translatable="false">"Featured Game"</string>
+    <string name="corus_editor_choice" translatable="false">"Editor's Choice"</string>
+    <string name="corus_search_results" translatable="false">"Search results"</string>
+    <string name="corus_back_home" translatable="false">"Back to Home"</string>
+    <string name="corus_review_updates" translatable="false">"Review updates"</string>
+    <string name="corus_browse_games" translatable="false">"Browse games"</string>
+    <string name="corus_mark_all_read" translatable="false">"Mark all as read"</string>
+    <string name="corus_recent_alerts" translatable="false">"Recent alerts"</string>
+    <string name="corus_unread_count" translatable="false">"%1$d unread"</string>
+    <string name="corus_notifications" translatable="false">"Notifications"</string>
+
+    <!-- Corus UI copy: search and voice search -->
+    <string name="search_categories" translatable="false">"Categories"</string>
+    <string name="search_recent_apps" translatable="false">"Last searched apps"</string>
+    <string name="category_count_apps" translatable="false">"%1$d apps"</string>
+    <string name="category_count_games" translatable="false">"%1$d games"</string>
+    <string name="category_count_titles" translatable="false">"%1$d titles"</string>
+    <string name="title_voice_search" translatable="false">"Voice search"</string>
+    <string name="voice_listening" translatable="false">"Listening…"</string>
+    <string name="voice_transcript" translatable="false">"“%1$s”"</string>
+    <string name="voice_hint" translatable="false">"Say an app name, game genre, or device feature"</string>
+    <string name="voice_keyboard_hint" translatable="false">"Voice input isn't available on this TV — type your search instead"</string>
+    <string name="voice_type_hint" translatable="false">"Type what you want to search"</string>
+    <string name="voice_try_again" translatable="false">"Try voice again"</string>
+    <string name="voice_suggestion_free_coop" translatable="false">"Free co-op games"</string>
+    <string name="voice_suggestion_4k_streaming" translatable="false">"4K streaming apps"</string>
+
+    <!-- Corus UI copy: app details and purchase PIN -->
+    <string name="details_add_to_watchlist" translatable="false">"Add to watchlist"</string>
+    <string name="details_reviews" translatable="false">"Reviews"</string>
+    <string name="details_reviews_count" translatable="false">"%1$s reviews"</string>
+    <string name="details_rated_for" translatable="false">"Rated for %1$s"</string>
+    <string name="details_tv_compatibility" translatable="false">"TV Support"</string>
+    <string name="details_verified_for_tv" translatable="false">"Based on available Play listing signals"</string>
+    <string name="details_resolution" translatable="false">"Resolution"</string>
+    <string name="details_resolution_value" translatable="false">"Up to 4K HDR"</string>
+    <string name="details_requires_os" translatable="false">"Requires OS"</string>
+    <string name="details_requires_os_value" translatable="false">"Android TV 11 or later"</string>
+    <string name="details_play_modes" translatable="false">"Play Modes"</string>
+    <string name="purchase_confirm_title" translatable="false">"Confirm TV Purchase"</string>
+    <string name="purchase_enter_pin" translatable="false">"Enter your 4-digit purchase PIN"</string>
+    <string name="purchase_account" translatable="false">"Account"</string>
+    <string name="purchase_payment" translatable="false">"Payment"</string>
+    <string name="purchase_total" translatable="false">"Total"</string>
+    <string name="purchase_pay" translatable="false">"Pay %1$s"</string>
+    <string name="purchase_pin_invalid" translatable="false">"Enter a 4-digit PIN"</string>
+
+    <!-- Corus UI copy: library and storage -->
+    <string name="library_title" translatable="false">"My Apps &amp; Library"</string>
+    <string name="library_subtitle" translatable="false">"Manage installed apps, review pending updates, and monitor your Living Room TV storage."</string>
+    <string name="library_tv_storage" translatable="false">"TV Storage"</string>
+    <string name="library_storage_available" translatable="false">"%1$s available for new apps and games"</string>
+    <string name="library_manage" translatable="false">"Manage"</string>
+    <string name="library_updates_pending" translatable="false">"%1$d pending"</string>
+    <string name="storage_manage_title" translatable="false">"Manage TV Storage"</string>
+    <string name="storage_used_free" translatable="false">"%1$s / %2$s GB used · %3$s GB free"</string>
+    <string name="storage_app_size" translatable="false">"%1$s app"</string>
+    <string name="storage_cache_size" translatable="false">"%1$s cache"</string>
+    <string name="storage_label_app" translatable="false">"App data"</string>
+    <string name="storage_label_cache" translatable="false">"Cache"</string>
+    <string name="storage_clear_cache" translatable="false">"Clear cache"</string>
+    <string name="storage_done" translatable="false">"Done"</string>
+
+    <!-- Corus UI copy: notifications -->
+    <string name="notifications_back_home" translatable="false">"Back to Home"</string>
+    <string name="notifications_mark_all_read" translatable="false">"Mark all as read"</string>
+    <string name="notifications_recent_alerts" translatable="false">"Recent alerts"</string>
+    <string name="notifications_unread_count" translatable="false">"%1$d unread"</string>
+    <string name="notifications_review_updates" translatable="false">"Review updates"</string>
+    <string name="notifications_open_details" translatable="false">"Open details"</string>
+    <string name="notifications_browse_games" translatable="false">"Browse games"</string>
+    <string name="notifications_updates_ready" translatable="false">"%1$d app updates ready"</string>
+    <string name="notifications_updates_message" translatable="false">"Updates are available for apps installed on this TV"</string>
+    <string name="notifications_open_downloads" translatable="false">"Open downloads"</string>
+    <string name="notifications_empty_title" translatable="false">"You're all caught up"</string>
+    <string name="notifications_empty_message" translatable="false">"Updates, installs and downloads will appear here when there's something to review."</string>
+
+    <!-- Corus UI copy: account and settings status -->
+    <string name="settings_status_installer" translatable="false">"Installer"</string>
+    <string name="settings_status_connection" translatable="false">"Connection"</string>
+    <string name="settings_status_theme" translatable="false">"Theme"</string>
+    <string name="settings_status_connected" translatable="false">"Connected"</string>
+    <string name="settings_status_offline" translatable="false">"Offline"</string>
+    <string name="settings_installer_session" translatable="false">"Session installer"</string>
+    <string name="settings_installer_native" translatable="false">"Native installer"</string>
+    <string name="settings_installer_root" translatable="false">"Root installer"</string>
+    <string name="settings_installer_service" translatable="false">"Corus Services installer"</string>
+    <string name="settings_installer_am" translatable="false">"App Manager installer"</string>
+    <string name="settings_installer_shizuku" translatable="false">"Shizuku installer"</string>
+    <string name="settings_installer_microg" translatable="false">"microG installer"</string>
+
+    <!-- Corus UI copy: account and settings -->
+    <string name="account_settings_title" translatable="false">"Account &amp; Settings"</string>
+    <string name="account_switch_profile" translatable="false">"Switch profile"</string>
+    <string name="account_device_info" translatable="false">"%1$s · %2$s"</string>
+    <string name="account_group_general" translatable="false">"General"</string>
+    <string name="account_group_updates_downloads" translatable="false">"Updates &amp; downloads"</string>
+    <string name="account_group_parental" translatable="false">"Parental controls &amp; purchases"</string>
+    <string name="account_auto_update" translatable="false">"Auto-update apps"</string>
+    <string name="account_auto_update_desc" translatable="false">"Update installed apps automatically over Wi-Fi or Ethernet"</string>
+    <string name="account_background_downloads" translatable="false">"Background game downloads"</string>
+    <string name="account_background_downloads_desc" translatable="false">"Continue downloading queued games while TV is in standby"</string>
+    <string name="account_require_pin" translatable="false">"Require PIN for purchases"</string>
+    <string name="account_require_pin_desc" translatable="false">"Ask for your 4-digit TV PIN before paid app or game installs"</string>
+    <string name="account_content_rating" translatable="false">"Content rating limit"</string>
+    <string name="account_content_rating_current" translatable="false">"Currently allowing apps and games rated up to %1$s"</string>
+    <string name="account_sign_out_tv" translatable="false">"Sign out of this TV"</string>
+
+    <!-- Corus UI copy: first-time setup -->
+    <string name="setup_step_sign_in" translatable="false">"Sign in"</string>
+    <string name="setup_step_interests" translatable="false">"Interests"</string>
+    <string name="setup_step_ready" translatable="false">"Ready"</string>
+    <string name="setup_sign_in_title" translatable="false">"Sign in to Corus on your TV"</string>
+    <string name="setup_sign_in_subtitle" translatable="false">"Sync your installed apps, cloud game saves, and family preferences across your Living Room TV."</string>
+    <string name="setup_guest" translatable="false">"Skip for now &amp; browse as guest"</string>
+    <string name="setup_device_sign_in_title" translatable="false">"Account on this TV"</string>
+    <string name="setup_device_sign_in_body" translatable="false">"Use the account already added to this device. No password is entered in Corus Store."</string>
+    <string name="setup_device_sign_in_hint" translatable="false">"Choose an account on this TV to sync your library and preferences."</string>
+    <string name="setup_sign_in_microg" translatable="false">"Sign in with device account"</string>
+    <string name="setup_anonymous" translatable="false">"Continue anonymously"</string>
+    <string name="setup_sign_in_failed" translatable="false">"Sign-in failed. Try again or continue as guest."</string>
+    <string name="setup_anonymous_failed" translatable="false">"Anonymous session failed. Try again or skip for now."</string>
+    <string name="setup_interests_title" translatable="false">"What do you enjoy on TV?"</string>
+    <string name="setup_interests_subtitle" translatable="false">"Pick a few categories to personalize your Home feed."</string>
+    <string name="setup_interest_puzzle_trivia" translatable="false">"Puzzle &amp; Trivia"</string>
+    <string name="setup_interest_action_adventure" translatable="false">"Action &amp; Adventure"</string>
+    <string name="setup_interest_sports" translatable="false">"Sports"</string>
+    <string name="setup_interest_kids_family" translatable="false">"Kids &amp; Family"</string>
+    <string name="setup_interest_education" translatable="false">"Education"</string>
+    <string name="setup_interest_news_lifestyle" translatable="false">"News &amp; Lifestyle"</string>
+    <string name="setup_interest_tools_utilities" translatable="false">"Tools &amp; Utilities"</string>
+    <string name="setup_save_preferences" translatable="false">"Save preferences"</string>
+    <string name="setup_ready_title" translatable="false">"You're all set, %1$s"</string>
+    <string name="setup_ready_subtitle" translatable="false">"Your Corus library and TV preferences are ready."</string>
+    <string name="setup_open_store" translatable="false">"Open Corus Store"</string>
+    <string name="setup_footer_device" translatable="false">"Android TV · Material 3 Setup"</string>
+    <string name="setup_device_id" translatable="false">"Device ID: %1$s"</string>
+    <string name="download_speed_bytes" translatable="false">%1$d B/s</string>
+    <string name="download_speed_kb" translatable="false">%1$s KB/s</string>
+    <string name="download_speed_mb" translatable="false">%1$s MB/s</string>
+    <string name="about_wiki_title">Wiki</string>
+    <string name="about_wiki_summary">Find answers to frequently asked questions (F.A.Q.), troubleshooting steps and more</string>
+    <string name="about_bhim">"BHIM - UPI"</string>
+    <string name="about_bhim_summary">"Donate via UPI"</string>
+    <string name="about_bitcoin_bch">"Bitcoin Cash"</string>
+    <string name="about_bitcoin_bch_summary">"Donate via Bitcoin Cash (BCH)"</string>
+    <string name="about_bitcoin_btc">"Bitcoin"</string>
+    <string name="about_bitcoin_btc_summary">"Donate via Bitcoin (BTC)"</string>
+    <string name="about_bitcoin_eth">"Ethereum"</string>
+    <string name="about_bitcoin_eth_summary">"Donate via Ethereum (ETH)"</string>
+    <string name="about_fdroid">"F-Droid"</string>
+    <string name="about_fdroid_summary">"Get the Corus Store via F-Droid."</string>
+    <string name="about_gitlab">"GitLab"</string>
+    <string name="about_gitlab_summary">"Get the Corus Store project information page."</string>
+    <string name="about_libera">"Liberapay"</string>
+    <string name="about_libera_summary">"Become a patron on Liberapay"</string>
+    <string name="about_paypal">PayPal</string>
+    <string name="about_paypal_summary">"Donate via PayPal"</string>
+    <string name="about_telegram">"Telegram"</string>
+    <string name="about_telegram_summary">"Join the Corus Support group for discussions or suggestions."</string>
+    <string name="about_xda">"XDA Forums"</string>
+    <string name="about_xda_summary">"See the Corus Store XDA thread for discussions or suggestions."</string>
+    <string name="account_anonymous">"Anonymous"</string>
+    <string name="account_google">"External account"</string>
+    <string name="account_login_using">Log in using</string>
+    <string name="account_logout">Log out from Corus</string>
+    <string name="account_set_default">Set as default</string>
+    <string name="account_default">Default</string>
+    <string name="account_remove">Remove</string>
+    <string name="account_remove_title">Remove account?</string>
+    <string name="account_remove_message">Remove %1$s from Corus Store?</string>
+    <string name="account_remove_last_message">This is your only account. Removing it will log you out, and you won\'t be able to use Corus Store until you sign in again.</string>
+    <string name="account_add">Add account</string>
+    <string name="account_add_device">Device accounts</string>
+    <string name="account_add_google">Sign in with account</string>
+    <string name="account_native_missing_label">Sign in unavailable</string>
+    <string name="account_native_missing_status">Device sign-in needs microG, stock GMS, or GSF services installed and set up on this STB.</string>
+    <string name="account_native_disabled_status">Device sign-in is off. Enable it in sign-in settings.</string>
+    <string name="account_native_settings">Open sign-in settings</string>
+    <string name="account_add_anonymous">Add anonymous account</string>
+    <string name="account_set_default_title">Switch default account?</string>
+    <string name="account_set_default_message">Corus Store will restart to use the new default account.</string>
+    <string name="account_switching">Switching account…</string>
+    <string name="account_adding">Adding account…</string>
+    <string name="account_refresh_all">Refresh all accounts</string>
+    <string name="account_refreshing">Refreshing accounts…</string>
+    <string name="account_refresh_done">All accounts refreshed</string>
+    <string name="account_switch_failed">Couldn\'t refresh that account, so the default wasn\'t changed.</string>
+    <string name="account_add_failed">Couldn\'t add that account. Please try again.</string>
+    <string name="account_exists">Account already added</string>
+    <string name="action_back">"Back"</string>
+    <string name="action_blacklist">"Blacklist"</string>
+    <string name="action_blacklist_add">"Add to blacklist"</string>
+    <string name="action_buy">"Buy @ %1$s"</string>
+    <string name="action_cancel">"Cancel"</string>
+    <string name="action_clear">"Clear"</string>
+    <string name="action_close">"Close"</string>
+    <string name="action_copy">"Copy"</string>
+    <string name="action_copy_link">"Copy link"</string>
+    <string name="action_disable">"Disable"</string>
+    <string name="action_export">"Export"</string>
+    <string name="action_import">"Import"</string>
+    <string name="action_favourite">"Favourite"</string>
+    <string name="action_filter">"Filters"</string>
+    <string name="action_filter_all">"All"</string>
+    <string name="action_filter_apply">"Apply"</string>
+    <string name="action_filter_apps_with_ads">"Apps with ads"</string>
+    <string name="action_filter_downloads">"Downloads"</string>
+    <string name="action_filter_gsf_dependent_apps">"GSF dependent"</string>
+    <string name="action_filter_misc">"Misc"</string>
+    <string name="action_filter_paid_apps">"Paid"</string>
+    <string name="action_filter_rating">"Ratings"</string>
+    <string name="action_finish">"Finish"</string>
+    <string name="action_get_local_apk">"Save app bundle"</string>
+    <string name="action_grant">"Grant"</string>
+    <string name="action_granted">"Granted"</string>
+    <string name="action_ignore">"Ignore"</string>
+    <string name="action_install">"Install"</string>
+    <string name="action_install_all">"Install all"</string>
+    <string name="action_install_microG">"Install microG Bundle"</string>
+    <string name="action_switch_account">Switch account</string>
+    <string name="action_installations">"Installations"</string>
+    <string name="action_installing">"Installing"</string>
+    <string name="action_join">"Join"</string>
+    <string name="action_later">"Later"</string>
+    <string name="action_leave">"Leave"</string>
+    <string name="action_logout">Log out</string>
+    <string name="action_next">"Next"</string>
+    <string name="action_ok">"Okay"</string>
+    <string name="action_open">"Open"</string>
+    <string name="action_pending">"Pending"</string>
+    <string name="action_post">"Post"</string>
+    <string name="action_remove_all">"Remove all"</string>
+    <string name="action_request_analysis">Request new analysis</string>
+    <string name="action_restart">"Restart"</string>
+    <string name="action_resume">"Resume"</string>
+    <string name="action_retry">"Retry"</string>
+    <string name="action_search">"Search"</string>
+    <string name="action_select_all">"Select all"</string>
+    <string name="action_share">"Share"</string>
+    <string name="action_uninstall">"Uninstall"</string>
+    <string name="action_uninstall_success">"Successfully uninstalled"</string>
+    <string name="action_home_screen">Add to home screen</string>
+    <string name="action_info">"App info"</string>
+    <string name="action_update">"Update"</string>
+    <string name="action_update_all">"Update all"</string>
+    <string name="action_update_anyway">Update anyway</string>
+    <string name="action_view_on_play">"View listing online"</string>
+    <string name="action_whitelist">"Whitelist"</string>
+    <string name="details_beta">"Beta program"</string>
+    <string name="details_beta_subscribed">"You're a beta tester"</string>
+    <string name="details_beta_available">"Join beta program?"</string>
+    <string name="details_beta_description">"You will see new features and bugs before the public does. Give your feedback to developers to help them improve."</string>
+    <string name="details_beta_delay">"Enrollment may take some time, you can check status later."</string>
+    <string name="details_changelog">"Changelog"</string>
+    <string name="details_changelog_unavailable">"Changelog not provided"</string>
+    <string name="details_about_app">"About this app"</string>
+    <string name="details_whats_new">"What's new"</string>
+    <string name="details_readme_highlights" translatable="false">"From the README"</string>
+    <string name="details_app_info">"App info"</string>
+    <string name="details_developer_label">"Developer"</string>
+    <string name="details_package_label">"Package"</string>
+    <string name="details_contains_ads">"Contains ads"</string>
+    <string name="details_dependencies">"Dependencies"</string>
+    <string name="details_description">"Description"</string>
+    <string name="details_dev_address">"Address"</string>
+    <string name="details_dev_details">"Developer contact"</string>
+    <string name="details_dev_email">"Email"</string>
+    <string name="details_dev_profile">"Developer profile"</string>
+    <string name="details_dev_website">"Website"</string>
+    <string name="details_free">"Free"</string>
+    <string name="details_gsf_dependent">"Requires GSF"</string>
+    <string name="details_more_about_app">"More about app"</string>
+    <string name="details_no_ads">"No ads"</string>
+    <string name="details_no_app_match">"No app match found"</string>
+    <string name="details_no_favourites">"No favourite apps found"</string>
+    <string name="details_no_dependencies">"No dependencies"</string>
+    <string name="details_no_permission">"No permissions"</string>
+    <string name="details_no_updates">"No updates available"</string>
+    <string name="details_paid">"Paid"</string>
+    <string name="details_permission">"Permission"</string>
+    <string name="details_data_safety_collect">Data that this app may collect</string>
+    <string name="details_data_safety_collect_none">The developer says this app doesn\'t collect user data.</string>
+    <string name="details_data_safety_shared">Data that this app may share</string>
+    <string name="details_data_safety_share_none">The developer says this app doesn\'t share user data with other companies or organizations.</string>
+    <string name="details_data_safety_title">Data safety</string>
+    <string name="details_data_safety_subtitle">Data privacy and security practices declared by developer</string>
+    <string name="details_privacy">"Privacy"</string>
+    <string name="details_ratings">"Rating and reviews"</string>
+    <string name="details_ratings_title_hint">"Review title"</string>
+    <string name="details_review_comment_hint">"Describe your experience (optional)"</string>
+    <string name="details_review_edit">"Edit your review"</string>
+    <string name="details_review_delete">"Delete"</string>
+    <string name="details_review_delete_title">"Delete review?"</string>
+    <string name="details_review_delete_message">"Your rating and review will be removed from the catalog."</string>
+    <string name="details_your_review">"Your review"</string>
+    <string name="details_think_this_app">"What do you think about this app?"</string>
+    <string name="download_cancel_all">"Cancel all"</string>
+    <string name="download_canceled">"Cancelled"</string>
+    <string name="download_clear_finished">Clear finished</string>
+    <string name="download_completed">"Download completed"</string>
+    <string name="download_eta_calculating">"Calculating"</string>
+    <string name="download_eta_hrs">%1$dh %2$dm %3$ds left</string>
+    <string name="download_eta_min">%1$dm %2$ds left</string>
+    <string name="download_eta_sec">%1$ds left</string>
+    <string name="download_failed">"Download failed"</string>
+    <string name="download_failed_storage">Not enough storage space to download this app</string>
+    <string name="download_force_clear_all">"Force clear all"</string>
+    <string name="download_metadata">"Getting metadata"</string>
+    <string name="download_none">"No downloads"</string>
+    <string name="download_pause_all">"Pause all"</string>
+    <string name="download_paused">"Paused • <xliff:g id="completed_downloads">%1$d</xliff:g> / <xliff:g id="all_downloads">%2$d</xliff:g>"</string>
+    <string name="download_progress">"Downloading • <xliff:g id="completed_downloads">%1$d</xliff:g> / <xliff:g id="all_downloads">%2$d</xliff:g> • <xliff:g id="speed">%3$s</xliff:g>"</string>
+    <string name="download_queued">"Queued"</string>
+    <string name="download_resume_all">"Resume all"</string>
+    <string name="download_speed_estimating">"Estimating"</string>
+    <string name="exodus_no_tracker">"Contains no known trackers"</string>
+    <string name="exodus_tracker_desc">This version of the app may still contain more trackers not present yet in the Exodus Privacy\'s database.</string>
+    <string name="exodus_powered">"Powered by Exodus Privacy"</string>
+    <string name="exodus_progress">"Checking for trackers…"</string>
+    <string name="exodus_substring">known trackers(s) found in</string>
+    <string name="exodus_report_trackers"><xliff:g id="number_of_trackers">%1$d</xliff:g> known trackers(s) found in <xliff:g id="app_version_name">%2$s</xliff:g></string>
+    <string name="exodus_view_report">"View report"</string>
+    <string name="exodus_report_history">Version history</string>
+    <string name="exodus_history_version">%1$s (%2$s)</string>
+    <string name="exodus_history_subtitle">%1$s • %2$d trackers</string>
+    <string name="exodus_latest">Latest</string>
+    <string name="filter_review_all">"All"</string>
+    <string name="filter_latest">"Latest"</string>
+    <string name="filter_review_critical">"Critical"</string>
+    <string name="filter_review_five">"Five"</string>
+    <string name="filter_review_four">"Four"</string>
+    <string name="filter_review_one">"One"</string>
+    <string name="filter_review_positive">"Positive"</string>
+    <string name="filter_review_three">"Three"</string>
+    <string name="filter_review_two">"Two"</string>
+    <string name="installer_am_unavailable">Install App Manager or change the installer.</string>
+    <string name="installer_root_unavailable">No root access. Grant it or change the installer.</string>
+    <string name="installer_shizuku_unavailable">Shizuku is not installed or set up properly.</string>
+    <string name="installer_fallback_session">Chosen installer is unavailable, using the default installer instead.</string>
+
+    <!-- Security -->
+    <string name="title_security">Security</string>
+    <string name="app_lock_title">App lock</string>
+    <string name="app_lock_summary">Require biometric or screen-lock authentication to open Corus Store.</string>
+    <string name="app_lock_no_credential">Set up a screen lock (PIN, pattern, password or biometric) on your device first.</string>
+    <string name="app_lock_locked_message">Authentication is required to access Corus Store</string>
+    <string name="app_lock_unlock">Unlock</string>
+    <string name="app_lock_prompt_title">Unlock Corus Store</string>
+    <string name="app_lock_prompt_subtitle">Enter phone screen lock pattern, PIN, password or fingerprint</string>
+    <string name="confirm_deeplink_title">Confirm external links</string>
+    <string name="confirm_deeplink_summary">Ask before opening an app listing from a link, preventing ads from launching Corus Store without your consent.</string>
+    <string name="confirm_deeplink_sheet_title">Continue to Corus Store?</string>
+    <string name="confirm_deeplink_sheet_message">An external app wants to open Corus Store</string>
+    <string name="confirm_deeplink_sheet_source">Opened from %1$s</string>
+    <string name="installer_service_available">"Corus Services is available and ready to install."</string>
+    <string name="installer_service_unavailable">Install Corus Services 1.0.9 or above, or change the installer.</string>
+    <string name="installer_service_misconfigured">Set up Corus Services and grant all permissions first.</string>
+    <string name="installer_microg_misconfigured">MicroG installer failed to install app, likely due to misconfiguration.</string>
+    <string name="installer_status_failure">"Installer failed"</string>
+    <string name="installer_status_failure_blocked">"Installation was blocked"</string>
+    <string name="installer_status_failure_session">"Could not create session"</string>
+    <string name="installer_status_failure_conflict">"Conflicting package exists"</string>
+    <string name="installer_status_failure_incompatible">"Incompatible app"</string>
+    <string name="installer_status_failure_invalid">"Invalid or corrupted APK"</string>
+    <string name="installer_status_failure_storage">"Insufficient memory space"</string>
+    <string name="installer_status_success">"Successfully installed"</string>
+    <string name="installer_status_user_action">"Waiting for user confirmation"</string>
+    <string name="menu_disclaimer">"Disclaimer"</string>
+    <string name="menu_license">"License"</string>
+    <string name="menu_terms">"Terms of service"</string>
+    <string name="device_miui_title">"MIUI detected!"</string>
+    <string name="device_miui_subtitle">"Session installer can not install apps due to MIUI Optimizations."</string>
+    <string name="device_miui_description">"Please, disable MIUI optimizations to allow installations, otherwise you can choose Root or Services installer."</string>
+    <string name="device_miui_extra">"Optionally you can choose Native installer, but then you can not install bundled (split) APKs, so choice is yours."</string>
+    <string name="dialog_title_self_update">"New update available"</string>
+    <string name="dialog_desc_native_split">"You can not install bundled (split) apps via Native Installer. Change your installer to Session, Services or Root."</string>
+    <string name="notification_channel_alerts">Errors &amp; alerts</string>
+    <string name="notification_group_activity">Downloads &amp; updates</string>
+    <string name="notification_group_alerts">Alerts</string>
+    <string name="notification_channel_export">App export notification</string>
+    <string name="notification_channel_install">Install notification</string>
+    <string name="notification_channel_downloads">Downloads notification</string>
+    <string name="pref_common_extra">"Extras"</string>
+    <string name="pref_filter_fdroid_summary">"Don't check updates for apps installed from F-Droid"</string>
+    <string name="pref_filter_fdroid_title">"Filter F-Droid apps"</string>
+    <string name="pref_fdroid_title" translatable="false">"F-Droid source"</string>
+    <string name="pref_fdroid_summary" translatable="false">"Add curated F-Droid apps to Apps, Games and Search"</string>
+    <string name="pref_fdroid_repo_url" translatable="false">"Repository URL"</string>
+    <string name="pref_fdroid_index_updated" translatable="false">"Index updated"</string>
+    <string name="pref_fdroid_reload" translatable="false">"Reload index"</string>
+    <string name="pref_fdroid_reloading" translatable="false">"Reloading…"</string>
+    <string name="pref_fdroid_reload_failed" translatable="false">"Could not reload index"</string>
+    <string name="pref_fdroid_index_never" translatable="false">"Not loaded"</string>
+    <string name="pref_github_title" translatable="false">"GitHub releases"</string>
+    <string name="pref_github_summary" translatable="false">"Add hand-picked GitHub releases to Apps and Search"</string>
+    <string name="pref_github_catalog_url" translatable="false">"Catalog URL"</string>
+    <string name="pref_github_catalog_url_value" translatable="false">"Bundled catalog"</string>
+    <string name="pref_github_catalog_updated" translatable="false">"Catalog updated"</string>
+    <string name="pref_github_reload" translatable="false">"Reload catalog"</string>
+    <string name="pref_github_reloading" translatable="false">"Reloading…"</string>
+    <string name="pref_github_reload_failed" translatable="false">"Could not load catalog"</string>
+    <string name="pref_github_catalog_never" translatable="false">"Not loaded"</string>
+    <string name="pref_install_delete_summary">Downloaded APKs will be deleted immediately after installation</string>
+    <string name="pref_install_delete_title">"Delete APK post-install"</string>
+    <string name="pref_install_mode_am">AM installer</string>
+    <string name="pref_install_mode_shizuku">Shizuku installer</string>
+    <string name="pref_install_mode_native">"Native installer (Deprecated)"</string>
+    <string name="pref_install_mode_root">"Root installer"</string>
+    <string name="pref_install_mode_services">"Corus Services (Deprecated)"</string>
+    <string name="pref_install_mode_session">"Session installer"</string>
+    <string name="pref_install_mode_microg">"MicroG installer"</string>
+    <string name="pref_install_mode_summary">"Select mode of APK installation"</string>
+    <string name="pref_install_mode_title">"Installation method"</string>
+    <string name="pref_vending_version_title">Catalog version</string>
+    <string name="pref_vending_version_device">Default (from device config)</string>
+    <string name="pref_network_title">"Networking"</string>
+    <string name="pref_network_proxy_url">"Proxy URL"</string>
+    <string name="pref_network_proxy_url_message">Enter a valid proxy URL to pass all data through the proxy.</string>
+    <string name="pref_ui_title">"Customization"</string>
+    <string name="pref_ui_no_for_you">"For you pages"</string>
+    <string name="pref_ui_no_for_you_desc">"Display For you pages on home screen"</string>
+    <string name="pref_ui_similar_apps">"Similar and related apps"</string>
+    <string name="pref_updates_incompatible">"Show updates that may fail"</string>
+    <string name="pref_updates_incompatible_desc">"Display updates for incompatible or disabled apps that may fail to install."</string>
+    <string name="pref_updates_warn_trackers">"Warn about new trackers in app updates"</string>
+    <string name="pref_updates_warn_trackers_desc">"Show a warning before updating when the new version adds trackers that were not in the installed version"</string>
+    <string name="pref_self_update">"Self-update"</string>
+    <string name="pref_self_update_desc">"Offer new Corus Store builds in the Updates tab."</string>
+    <string name="pref_aurora_only">"Filter apps from other sources."</string>
+    <string name="pref_aurora_only_desc">"Do not check for updates for apps installed from sources outside Corus Store"</string>
+    <string name="pref_source_filters_title">"Filter apps from other sources"</string>
+    <string name="pref_source_filters_desc_all">"Skip every app not installed by Corus Store"</string>
+    <string name="pref_source_filters_desc_none">"No installers excluded"</string>
+    <string name="pref_source_filters_desc_count">"%1$d installer(s) excluded"</string>
+    <string name="source_filters_all">"Filter all other installers"</string>
+    <string name="source_filters_installers_header">"Specific installers"</string>
+    <string name="source_filters_installers_empty">"No installers added yet"</string>
+    <string name="source_filters_add">"Add installer"</string>
+    <string name="source_filters_add_dialog_hint">"Enter package name"</string>
+    <string name="source_filters_remove">"Remove installer"</string>
+    <string name="purchase_failed">"Download failed"</string>
+    <string name="purchase_invalid">"App not purchased"</string>
+    <string name="purchase_unsupported">"App not supported"</string>
+    <string name="purchase_not_found">"App not found"</string>
+    <string name="purchase_no_file">"Could not get files"</string>
+    <string name="purchase_session_expired">"Session expired, re-login to obtain new session."</string>
+    <string name="session_enjoy">"Log in and enjoy."</string>
+    <string name="session_good">"All good."</string>
+    <string name="session_init">"Getting things ready…"</string>
+    <string name="session_login">"Please log in to your catalog account"</string>
+    <string name="session_login_failed_google">"Could not log in with your account"</string>
+    <string name="session_scrapped">"Last session scrapped"</string>
+    <string name="session_verifying">"Verifying session"</string>
+    <string name="session_verifying_google">"Verifying account session"</string>
+    <string name="spoof_apply">"Make sure you re-login to apply the spoof"</string>
+    <string name="insecure_anonymous_apply">"Make sure you re-login and restart app to apply changes."</string>
+    <string name="tab_categories">"Categories"</string>
+    <string name="tab_editor_choice">"Editor's choice"</string>
+    <string name="tab_for_you">"For you"</string>
+    <string name="tab_top_charts">"Top charts"</string>
+    <string name="tab_top_free">"Top free"</string>
+    <string name="tab_top_grossing">"Top grossing"</string>
+    <string name="tab_top_paid">"Top paid"</string>
+    <string name="tab_trending">"Trending"</string>
+    <string name="tracker_warning_title">New trackers detected</string>
+    <string name="tracker_warning_desc">This update adds trackers that weren\'t in the installed version:</string>
+    <string name="title_about">About</string>
+    <string name="title_account_manager">"Accounts"</string>
+    <string name="title_apps">"Apps"</string>
+    <string name="title_app_settings">"App settings"</string>
+    <string name="title_apps_games">"My apps &amp; games"</string>
+    <string name="title_apps_library">"Apps in library"</string>
+    <string name="title_blacklist_manager">"Blacklist manager"</string>
+    <string name="title_favourites_manager">"Favourite apps"</string>
+    <string name="title_device">"Device"</string>
+    <string name="title_download_manager">"Downloads"</string>
+    <string name="title_download_playstore">"Catalog"</string>
+    <string name="title_games">"Games"</string>
+    <string name="title_installation">"Installation"</string>
+    <string name="title_installed">"Installed"</string>
+    <string name="title_installer">"App installer"</string>
+    <string name="title_install_favourites">"Install favourites?"</string>
+    <string name="install_favourites_summary">"This will download and install %1$d apps."</string>
+    <string name="install_favourites_warning">"You may see a separate installation prompt for each app."</string>
+    <string name="title_language">"Language"</string>
+    <string name="title_library">"Library"</string>
+    <string name="title_no_network">"No network"</string>
+    <string name="title_purchase_history">"Purchase history"</string>
+    <string name="title_settings">"Settings"</string>
+    <string name="title_notifications">"Notifications"</string>
+    <string name="pref_notification_progress">Show download progress</string>
+    <string name="pref_notification_progress_desc">Show detailed progress while downloading and updating apps. When off, a single quiet notification keeps downloads running in the background.</string>
+    <string name="pref_notification_categories">Categories</string>
+    <string name="pref_notification_categories_desc">Tune sound and importance for each kind of notification</string>
+    <string name="pref_notification_disabled">Notifications are turned off</string>
+    <string name="pref_notification_disabled_desc">Tap to enable notifications for Corus Store</string>
+    <string name="title_spoof_manager">"Spoof manager"</string>
+    <string name="title_search_suggestion">"Search suggestion"</string>
+    <string name="title_search_results">"Search results"</string>
+    <string name="title_updates">"Updates"</string>
+    <string name="title_advanced">"Advanced"</string>
+    <string name="title_manual_download">"Manual download"</string>
+    <string name="toast_anonymous_restriction">"Not available on anonymous accounts"</string>
+    <string name="toast_apk_blacklisted">"Blacklisted"</string>
+    <string name="toast_apk_whitelisted">"Whitelisted"</string>
+    <string name="toast_app_unavailable">"App not available for your device"</string>
+    <string name="toast_clipboard_copied">"Copied to clipboard"</string>
+    <string name="toast_developer_setting_failed">Turn on developer settings from the device settings to open them.</string>
+    <string name="toast_permission_granted">"Permission granted"</string>
+    <string name="toast_permission_installer_required">"You need to grant installer permission first"</string>
+    <string name="toast_spoof_applied">Device spoof applied.</string>
+    <string name="toast_purchase_blocked">"App purchases not available on anonymous accounts."</string>
+    <string name="toast_manual_unavailable">"The version code you are requesting is unavailable."</string>
+    <string name="toast_manual_available">"Congrats, requested version code is available, downloading now."</string>
+    <string name="toast_page_unavailable">Browse page unavailable</string>
+    <string name="toast_rated_success">Rated, it may take a while to show</string>
+    <string name="toast_rated_failed">Could not submit rating</string>
+    <string name="toast_aas_token_failed">Could not generate AAS Token</string>
+    <string name="toast_export_success">Device config exported</string>
+    <string name="toast_export_failed">Could not export device config</string>
+    <string name="toast_import_success">Device config imported</string>
+    <string name="toast_import_failed">"Could not import device config"</string>
+    <string name="toast_proxy_invalid">"Invalid proxy URL, check format!"</string>
+    <string name="toast_proxy_success">"Proxy set successfully"</string>
+    <string name="toast_proxy_failed">"Failed to set proxy"</string>
+    <string name="app_updater_service_notif_title">Background app download</string>
+    <string name="app_updater_service_notif_text">Enables background app download</string>
+    <string name="update_available">update available</string>
+    <string name="updates_available">updates available</string>
+    <string name="updates_self_header">Self-update</string>
+    <string name="updates_self_desc">A newer build of Corus Store is available</string>
+    <string name="updates_incompatible_header">Incompatible updates</string>
+    <string name="updates_incompatible_desc">These system app updates cannot be installed on this OS</string>
+    <string name="updates_approval_header">Updates requiring approval</string>
+    <string name="updates_approval_desc">These apps were not installed by Corus. Updating them prompts to transfer app update ownership.</string>
+    <string name="updates_app_details">Details</string>
+    <string name="updates_ignored_header">Ignored</string>
+    <string name="updates_ignored_desc">These updates are hidden until you unignore them</string>
+    <string name="action_ignore_all">Ignore all updates</string>
+    <string name="action_ignore_version">Skip version <xliff:g id="version_name">%1$s</xliff:g></string>
+    <string name="action_unignore">Unignore</string>
+    <string name="error">An error occurred!</string>
+    <string name="menu">Menu</string>
+    <string name="expand">Expand</string>
+    <string name="spoof_property"><xliff:g id="manufacturer">%1$s</xliff:g> • API <xliff:g id="api">%2$s</xliff:g></string>
+    <string name="item_required">Required</string>
+    <string name="item_optional">Optional</string>
+    <string name="permissions_denied">Required permissions were denied. Please grant them in order to continue the action</string>
+    <string name="search_hint">Search for apps &amp; games</string>
+    <string name="requesting_new_session">Requesting new session</string>
+    <string name="server_maintenance">Server down for maintenance</string>
+    <string name="downloading_dep">Downloading additional files for <xliff:g id="app">%1$s</xliff:g></string>
+    <string name="notification_channel_updates">Update notifications</string>
+    <string name="notification_updates_available"><xliff:g id="apps_count">%1$d</xliff:g> updates available</string>
+    <string name="notification_updates_available_1"><xliff:g id="apps_count">%1$d</xliff:g> update available</string>
+    <string name="notification_updates_available_desc_1">A new version of <xliff:g id="app_one_name">%1$s</xliff:g> is available</string>
+    <string name="notification_updates_available_desc_2"><xliff:g id="app_one_name">%1$s</xliff:g> and <xliff:g id="app_two_name">%2$s</xliff:g></string>
+    <string name="notification_updates_available_desc_3"><xliff:g id="app_one_name">%1$s</xliff:g>, <xliff:g id="app_two_name">%2$s</xliff:g> and <xliff:g id="app_three_name">%3$s</xliff:g></string>
+    <string name="notification_updates_available_desc_4"><xliff:g id="app_one_name">%1$s</xliff:g>, <xliff:g id="app_two_name">%2$s</xliff:g>, <xliff:g id="app_three_name">%3$s</xliff:g> and <xliff:g id="apps_count">%4$d</xliff:g> more</string>
+    <string name="pref_updates_auto">Automatic updates</string>
+    <string name="pref_updates_auto_desc">Configure automatic updates behaviour</string>
+    <string name="pref_updates_auto_off">Do not auto-update apps</string>
+    <string name="pref_updates_auto_notify">Check &amp; notify for available updates</string>
+    <string name="pref_updates_auto_install">Check &amp; install available updates automatically</string>
+    <string name="pref_updates_check_frequency">Automatic updates frequency</string>
+    <string name="pref_updates_check_frequency_desc">How often Corus checks for app updates.</string>
+    <string name="pref_updates_check_frequency_3h">Every 3 hours</string>
+    <string name="pref_updates_check_frequency_6h">Every 6 hours</string>
+    <string name="pref_updates_check_frequency_12h">Every 12 hours</string>
+    <string name="pref_updates_check_frequency_24h">Every 24 hours</string>
+    <string name="pref_updates_check_frequency_3d">Every 3 days</string>
+    <string name="pref_updates_check_frequency_7d">Every 7 days</string>
+    <string name="pref_updates_check_frequency_15d">Every 15 days</string>
+    <string name="failed_to_fetch_report">Failed to fetch privacy report</string>
+    <string name="access_denied_using_vpn">Access denied! Are you using VPN or Tor?</string>
+    <string name="bad_request">Internal error! Please retry after sometime</string>
+    <string name="login_rate_limited">You are rate limited</string>
+    <string name="server_unreachable">Server unreachable</string>
+    <string name="failed_to_generate_session">Could not generate session</string>
+    <string name="verifying_new_session">Verifying new session</string>
+    <string name="failed_generating_session">Failed to generate session, error code: <xliff:g id="status_code">%1$d</xliff:g></string>
+    <string name="check_connectivity">Check internet connectivity</string>
+    <string name="app_language">App language</string>
+    <string name="pref_ui_theme">Theme</string>
+    <string name="pref_theme_style_system">Follow system</string>
+    <string name="pref_theme_style_light">Light</string>
+    <string name="pref_theme_style_dark">Dark</string>
+    <string name="pref_ui_dynamic_color">Dynamic colors</string>
+    <string name="pref_ui_dynamic_color_desc">Use colors from your wallpaper. Turn off for Corus brand palette.</string>
+    <string name="pref_ui_layout">Layout</string>
+    <string name="pref_ui_layout_tab">Select default tab</string>
+    <string name="app_links_title">App links</string>
+    <string name="app_links_desc">Allow Corus Store to open supported links</string>
+    <string name="app_link_play_store" translatable="false">catalog.corus.store</string>
+    <string name="google_play_store_desc">Corus Store connects to an app catalog to discover and download apps.</string>
+    <string name="app_link_android_market" translatable="false">catalog.corus.store/apps</string>
+    <string name="android_market_desc">Corus Store opens supported catalog links so you can view app pages directly.</string>
+    <string name="failed_apk_export">Failed to export APKs</string>
+    <string name="no_apps_available">No apps available</string>
+    <string name="app_info_downloads">"Downloads"</string>
+    <string name="app_info_updated_on">"Last updated"</string>
+    <string name="app_info_min_android">"Minimum Android Version"</string>
+    <string name="app_info_target_android">"Target API Level"</string>
+
+    <!-- OnBoarding Fragment -->
+    <string name="action_skip">Skip</string>
+    <string name="onboarding_title_installer">"Installer"</string>
+    <string name="onboarding_title_gsf">"App Compatibility"</string>
+    <string name="onboarding_title_gsf_desc">"Missing dependencies"</string>
+    <string name="onboarding_title_permissions">"Permissions"</string>
+    <string name="onboarding_title_welcome">"Welcome"</string>
+    <string name="onboarding_welcome_select">"How you doing?"</string>
+
+    <!-- Welcome carousel steps -->
+    <string name="onboarding_welcome_step1_title">"Apps made for your TV"</string>
+    <string name="onboarding_welcome_step1_subtitle">"Browse thousands of apps and games built for the big screen."</string>
+    <string name="onboarding_welcome_step2_title">"Search &amp; discover"</string>
+    <string name="onboarding_welcome_step2_subtitle">"Find what you need with voice, categories, and curated picks."</string>
+    <string name="onboarding_welcome_step3_title">"Install in one click"</string>
+    <string name="onboarding_welcome_step3_subtitle">"Tap Install and start watching in seconds."</string>
+    <string name="onboarding_permission_esa">"External storage access"</string>
+    <string name="onboarding_permission_esa_desc">To save APK expansion files (OBBs) for large apps &amp; games.</string>
+    <string name="onboarding_permission_esm">"External storage manager"</string>
+    <string name="onboarding_permission_installer">"Installer permission"</string>
+    <string name="onboarding_permission_installer_desc">"Allow installing apps from Corus Store"</string>
+    <string name="onboarding_permission_installer_legacy_desc">"Allow installation of apps from unknown sources"</string>
+    <string name="onboarding_permission_notifications">"Notifications"</string>
+    <string name="onboarding_permission_notifications_desc">"Send notifications regarding installations status"</string>
+    <string name="onboarding_permission_doze">"Background downloads"</string>
+    <string name="onboarding_permission_doze_desc">"Allow Corus Store to download and update apps in background"</string>
+    <string name="onboarding_permission_select">"Corus Store requires following permissions"</string>
+    <string name="onboarding_gms_agreement">"I have read and agree to the microG Terms of Service and Privacy Policy"</string>
+    <string name="onboarding_gms_missing">"We couldn't find device services on your device. Several popular apps now require them to function properly!"</string>
+    <string name="onboarding_gms_microg">"microG is a free and open-source implementation that provides similar functionality to run apps dependent on device services through re-implementation.\n\nmicroG enables apps to access compatible device APIs, enhancing compatibility for users while offering privacy benefits. \n\nmicroG will run automatically in the background when you open applications dependent on device services."</string>
+    <string name="microg_privacy_policy">Read microG Privacy Policy</string>
+    <string name="microg_license_agreement">Read microG License and Agreement</string>
+    <string name="microg_website">Visit microG Project Website</string>
+
+    <!-- InstallerFragment -->
+    <string name="session_installer_subtitle">Session based installer for bundled/split APKs</string>
+    <string name="session_installer_desc">Recommended, in-built and supports all Android versions</string>
+    <string name="root_installer_subtitle">Shell based installer using root permissions</string>
+    <string name="root_installer_desc">Requires root/superuser privileges, supports all Android versions.</string>
+    <string name="native_installer_subtitle">Intent based installer, available on all devices</string>
+    <string name="native_installer_desc">Best suited for devices running below Android 4.4</string>
+    <string name="services_installer_subtitle">Installer for background installations</string>
+    <string name="services_installer_desc">Requires Corus Services to be installed as a privileged-system app</string>
+    <string name="microg_removed_auth_warning">microG is no longer installed. Run setup again to keep things working smoothly.</string>
+    <string name="microg_installer_subtitle">Requires microG companion app to be installed</string>
+    <string name="microg_installer_desc">Helps you bypass App Integrity (installer only) check</string>
+    <string name="microg_installer_prerequisite_title" translatable="false">Enable microG installer</string>
+    <string name="microg_installer_prerequisite_desc" translatable="false">Before using the microG installer, please ensure you have enabled it.\n\nCatalog services → ⋮ → App Installer Settings → Allow App Installation</string>
+    <string name="microg_installer_open_settings" translatable="false">Open microG settings</string>
+    <string name="am_installer_subtitle">Full-featured open source package manager</string>
+    <string name="am_installer_desc">Requires App Manager, need adb/root mode to install when miui optimization is on</string>
+    <string name="shizuku_installer_subtitle">Using system APIs directly with adb/root privileges</string>
+    <string name="shizuku_installer_desc">Requires Shizuku or Sui, needs to be setup and permission granted</string>
+
+    <!-- ManualDownloadSheet -->
+    <string name="manual_download_hint">Enter version code you wish to download</string>
+    <string name="manual_download_version_error">Version code can only contain digits</string>
+    <string name="manual_download_lookup">Look up versions</string>
+    <string name="manual_download_select_version">Select a version</string>
+    <string name="manual_download_no_versions">No known versions found</string>
+    <string name="manual_download_availability_warning">Some versions may be unavailable to download or incompatible with your device.</string>
+
+    <!-- WelcomeFragment -->
+    <string name="faqs_title" translatable="false">FAQs</string>
+    <string name="faqs_subtitle">Have questions? Find out the answers</string>
+    <string name="source_code_title">Source code</string>
+    <string name="source_code_subtitle">Find out what\'s inside</string>
+    <string name="license_subtitle" translatable="false">The GNU General Public License v3.0</string>
+    <string name="privacy_policy_title">Privacy policy</string>
+    <string name="privacy_policy_subtitle">Learn how Corus Store uses your data</string>
+    <string name="disclaimer_subtitle">Accountability and responsibility</string>
+
+    <!-- AboutFragment -->
+    <string name="made_with_love">Made with <xliff:g id="heart_emoji">%1$s</xliff:g> in India</string>
+    <string name="about_built_by_codesick" translatable="false">"Built by Codesick Labs"</string>
+    <string name="about_codesick_org" translatable="false">"github.com/Codesick-Labs"</string>
+    <string name="about_backend_aurora" translatable="false">"Catalog and installer backend derived from Aurora Store"</string>
+    <string name="version" translatable="false">v<xliff:g id="version_name">%1$s</xliff:g> (<xliff:g id="version_code">%2$d</xliff:g>)</string>
+    <string name="about_aurora_store_title">About Corus Store</string>
+    <string name="about_aurora_store_subtitle">Learn more about Corus Store</string>
+    <string name="about_aurora_store_summary">Corus Store is an independent Android TV storefront built and released by Codesick Labs. The native TV interface and Corus branding are maintained by Codesick Labs. The catalog, download, and installer backend is derived from Aurora Store, an open-source GPL project.\n\nCorus Store does not own, license or distribute any apps. Listings and content are accessed from the configured catalog. Corus Store is not affiliated with or endorsed by Aurora OSS, Google, Google Play, any catalog provider, device maker, or app publisher.</string>
+    <string name="corus_about_title" translatable="false">"About Corus Store"</string>
+    <string name="corus_about_subtitle" translatable="false">"Learn more about Corus Store"</string>
+    <string name="corus_about_summary" translatable="false">"Corus Store is an independent Android TV storefront built and released by Codesick Labs. The native TV interface and Corus branding are maintained by Codesick Labs. The catalog, download, and installer backend is derived from Aurora Store, an open-source GPL project.\n\nCorus Store does not own, license or distribute any apps. Listings and content are accessed from the configured catalog. Corus Store is not affiliated with or endorsed by Aurora OSS, Google, Google Play, any catalog provider, device maker, or app publisher."</string>
+    <string name="corus_disclosure_short" translatable="false">"Independent; not affiliated with Aurora OSS, Google, Google Play."</string>
+    <string name="corus_independent" translatable="false">"Independent; no official Aurora or Google affiliation"</string>
+    <string name="corus_guide_subtitle" translatable="false">"Release and support information"</string>
+    <string name="corus_source_subtitle" translatable="false">"Codesick Labs source repository"</string>
+    <string name="corus_privacy_subtitle" translatable="false">"Learn how Corus Store uses your data"</string>
+    <string name="corus_disclaimer_subtitle" translatable="false">"Accountability and responsibility"</string>
+
+    <!-- MoreDialogFragment -->
+    <string name="title_more">More</string>
+    <string name="manage_account">Manage your account</string>
+    <string name="account_anonymous_email" translatable="false">anonymous@corus.store</string>
+
+    <!-- InstallationPreference -->
+    <string name="pref_clear_device_owner_title">Clear device owner</string>
+    <string name="pref_clear_device_owner_summary">Removes Corus Store as the device owner app</string>
+    <string name="pref_clear_device_owner_desc">This will revoke session installer\'s permission to silently install app. Proceed with clearing device ownership?</string>
+
+    <!-- DispenserFragment -->
+    <string name="pref_dispenser_title">Manage dispensers</string>
+    <string name="pref_dispenser_summary">View and manage token dispensers for anonymous logins</string>
+
+    <!-- DialogDispenserInput-->
+    <string name="no_dispensers_available">No dispensers available</string>
+    <string name="add_dispenser_title">Add dispenser</string>
+    <string name="add_dispenser_summary">Add a token dispenser to Corus Store. Token dispensers provide account credentials to Corus Store for logging in anonymously.</string>
+    <string name="add_dispenser_error">Invalid URL</string>
+    <string name="add_dispenser_hint">Dispenser URL</string>
+    <string name="remove_dispenser_title">Remove dispenser?</string>
+    <string name="remove_dispenser_summary">Do you wish to remove the dispenser \"<xliff:g id="url">%1$s</xliff:g>\"?</string>
+    <string name="add">Add</string>
+    <string name="remove">Remove</string>
+
+    <!-- FavouriteFragment-->
+    <string name="toast_fav_import_failed">Failed to import favourites!</string>
+    <string name="toast_fav_export_failed">Failed to export favourites!</string>
+    <string name="toast_fav_import_success">Favourites imported!</string>
+    <string name="toast_fav_export_success">Favourites exported!</string>
+    <string name="toast_fav_install_enqueued">"Installing %1$d apps"</string>
+    <string name="toast_fav_install_none">"Nothing to install"</string>
+    <string name="toast_fav_install_failed">"Failed to fetch app details"</string>
+
+    <!-- BlacklistFragment-->
+    <string name="toast_black_import_failed">Failed to import blacklist!</string>
+    <string name="toast_black_export_failed">Failed to export blacklist!</string>
+    <string name="toast_black_import_success">Blacklist imported!</string>
+    <string name="toast_black_export_success">Blacklist exported!</string>
+
+    <!-- ExportWorker -->
+    <string name="export_app_title">File exporter</string>
+    <string name="export_app_summary">Hold on, exporting your file</string>
+    <string name="export_app_summary_success">Successfully exported app bundle</string>
+    <string name="export_app_summary_fail">Failed to export app bundle</string>
+
+    <!-- LogoutDialog -->
+    <string name="action_logout_confirmation_title">Log out?</string>
+    <string name="action_logout_confirmation_message">Are you sure you want to log out?</string>
+
+    <!-- UpdatesFragment -->
+    <string name="check_updates">Check for updates</string>
+    <string name="checking_updates">Checking for updates</string>
+
+    <!-- ForceRestartDialog -->
+    <string name="force_restart_snack">Restart to apply changes?</string>
+    <string name="force_restart_title">Restart Corus Store</string>
+    <string name="force_restart_summary">Corus Store needs to be restarted to apply the newly changed settings</string>
+
+    <!-- DownloadFragment -->
+    <string name="status_downloading">Downloading</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_queued">Queued</string>
+    <string name="status_unavailable">Unavailable</string>
+    <string name="status_verifying">Verifying</string>
+    <string name="status_installing">Installing</string>
+    <string name="status_installed">Installed</string>
+
+    <!-- UnarchivePackageReceiver -->
+    <string name="authentication_required_title">Authentication required</string>
+    <string name="authentication_required_unarchive">Please log in to your catalog account to unarchive the app!</string>
+
+    <!-- SpoofFragment -->
+    <string name="default_spoof">Default</string>
+    <string name="available_spoof">Available</string>
+
+    <!-- BlacklistFragment -->
+    <string name="header_blacklist_selected">Blacklisted</string>
+    <string name="header_blacklist_others">Others</string>
+
+    <!-- AppDetailsFragment -->
+    <string name="no_description">No description available</string>
+    <string name="permissions_requested"><xliff:g id="number_of_permissions">%1$d</xliff:g> permissions</string>
+    <string name="details_more_info">More info</string>
+    <string name="details_more_target_api">Targets</string>
+    <string name="details_more_package_name">Package name</string>
+    <string name="details_more_content_rating">Content rating</string>
+    <string name="details_more_certificate_hash">Certificate hash</string>
+    <string name="action_unarchive">Unarchive</string>
+    <string name="unable_to_open">Unable to open app</string>
+    <string name="plexus_powered">Powered by Plexus</string>
+    <string name="plexus_progress">Checking compatibility…</string>
+    <string name="details_compatibility_title">Compatibility</string>
+    <string name="details_compatibility_gms_required_title">Requires device services</string>
+    <string name="details_compatibility_gms_required_subtitle">You may need to install a device services library or an open-source reimplementation such as microG.</string>
+    <string name="details_compatibility_gms_not_required_title">Works without device services</string>
+    <string name="details_compatibility_gms_not_required_subtitle">This app works without a proprietary device services library. However, it may still require other third-party libraries to work properly.</string>
+    <string name="details_compatibility_microg">With microG Project</string>
+    <string name="details_compatibility_no_gms">Without device services</string>
+    <string name="details_compatibility_status_compatible">Compatible: Works without any issues</string>
+    <string name="details_compatibility_status_limited">Limited: Works with limited features</string>
+    <string name="details_compatibility_status_unsupported">Unsupported: Not functional</string>
+    <string name="details_compatibility_status_unknown">Unknown: Not checked yet</string>
+    <string name="preparing_to_install">Preparing to install</string>
+    <string name="preparing_to_download">Preparing to download</string>
+    <string name="verifying_downloads">Verifying downloads</string>
+    <plurals name="permissions_required">
+        <item quantity="one">Permission required</item>
+        <item quantity="other">Permissions required</item>
+    </plurals>
+    <plurals name="favourites_count">
+        <item quantity="one">%1$d favourite</item>
+        <item quantity="other">%1$d favourites</item>
+    </plurals>
+    <plurals name="account_count">
+        <item quantity="one">Total %1$d account</item>
+        <item quantity="other">Total %1$d accounts</item>
+    </plurals>
+    <plurals name="account_refresh_failed">
+        <item quantity="one">Couldn\'t refresh %1$d account</item>
+        <item quantity="other">Couldn\'t refresh %1$d accounts</item>
+    </plurals>
+    <plurals name="notification_installed_summary">
+        <item quantity="one">%d app installed</item>
+        <item quantity="other">%d apps installed</item>
+    </plurals>
+    <plurals name="notification_failed_summary">
+        <item quantity="one">%d app failed</item>
+        <item quantity="other">%d apps failed</item>
+    </plurals>
+
+    <!-- AppsGamesFragment -->
+    <string name="installed_apps_size"><xliff:g id="installed_apps_size">%1$d</xliff:g> apps installed</string>
+
+    <!-- InstalledScreen sort / filter / group sheet -->
+    <string name="installed_sort_filter">Sort and filter</string>
+    <string name="installed_sort_by">Sort by</string>
+    <string name="installed_sort_name">Name</string>
+    <string name="installed_sort_date_installed">Date installed</string>
+    <string name="installed_sort_date_updated">Date updated</string>
+    <string name="installed_sort_package_name">Package name</string>
+    <string name="installed_sort_size">Size</string>
+    <string name="installed_sort_ascending">Ascending</string>
+    <string name="installed_sort_descending">Descending</string>
+    <string name="installed_filter">Filter</string>
+    <string name="installed_filter_user_apps">User apps</string>
+    <string name="installed_filter_system_apps">System apps</string>
+    <string name="installed_filter_installer">Installed from</string>
+    <string name="installed_filter_all">All</string>
+    <string name="installed_updated_at">Updated <xliff:g id="when">%1$s</xliff:g></string>
+
+    <!-- NetworkPreference -->
+    <string name="pref_network_microg_login_title">Use microG to sign in to accounts</string>
+    <string name="pref_network_microg_login_desc">Use device accounts for sign-in. Requires microG services on this STB.</string>
+    <string name="pref_network_native_login_title" translatable="false">Use device services to sign in</string>
+    <string name="pref_network_native_login_desc" translatable="false">Use device accounts for sign-in. Works with microG or stock GMS/GSF services on this STB.</string>
+    <string name="set">Set</string>
+    <string name="disable">Disable</string>
+    <string name="toast_proxy_disabled">Proxy disabled successfully</string>
+    <string name="pref_network_proxy_desc">View and manage proxy configuration</string>
+    <string name="pref_network_proxy_url_hint" translatable="false">protocol://user:password@host:port</string>
+
+    <!-- UpdatesPreferences -->
+    <string name="pref_common_advanced">Advanced</string>
+    <string name="pref_updates_restrictions_title">Automatic updates restrictions</string>
+    <string name="pref_updates_restrictions_desc">Configure device restrictions for automated updates</string>
+    <string name="pref_updates_restrictions_metered">Only on unmetered networks</string>
+    <string name="pref_updates_restrictions_idle">When device is idle</string>
+    <string name="pref_updates_restrictions_battery">When battery is not low</string>
+    <string name="pref_updates_app_source">App source</string>
+
+    <!-- DownloadWorker -->
+    <string name="verification_failed">Failed to verify downloaded files</string>
+
+    <!-- SearchScreen -->
+    <string name="select_app_for_details">Select an app for more details</string>
+    <string name="action_filter_no_ads">No advertisements</string>
+    <string name="action_filter_no_gms">No device services</string>
+
+    <!-- Misc -->
+    <string name="loading">Loading in progress</string>
+    <string name="page">Page <xliff:g id="number">%1$d</xliff:g></string>
+
+    <!-- Network Dialog -->
+    <string name="action_check">"Check"</string>
+
+    <!-- App details (Corus) -->
+    <string name="corus_screenshots" translatable="false">"Screenshots"</string>
+    <string name="corus_about_game" translatable="false">"About this game"</string>
+
+    <!-- Corus setup, purchase and voice demo copy -->
+    <string name="corus_interest_4k_cinema" translatable="false">"4K Cinema"</string>
+    <string name="corus_interest_controller_games" translatable="false">"Controller Games"</string>
+    <string name="corus_interest_music_hifi" translatable="false">"Music &amp; Hi-Fi"</string>
+    <string name="corus_interest_coop_racing" translatable="false">"Co-op Racing"</string>
+    <string name="corus_interest_ambient_relax" translatable="false">"Ambient &amp; Relax"</string>
+    <string name="corus_setup_device_id" translatable="false">"TV-4K-8821"</string>
+    <string name="corus_setup_qr_code" translatable="false">"K7M-4RP"</string>
+    <string name="corus_payment_method" translatable="false">"Visa •••• 4821"</string>
+    <string name="corus_voice_transcript_demo" translatable="false">"Show me 4K racing games with controller support"</string>
+    <string name="corus_voice_app_demo" translatable="false">"Starforge Tactics"</string>
+</resources>

@@ -1,0 +1,344 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Aurora OSS
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package com.aurora.store.compose.ui.updates
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aurora.store.R
+import com.aurora.store.compose.composable.CorusTextAction
+import com.aurora.store.compose.composable.Placeholder
+import com.aurora.store.compose.composable.ShimmerUpdateItem
+import com.aurora.store.compose.composable.app.AppUpdateItem
+import com.aurora.store.compose.navigation.Destination
+import com.aurora.store.compose.theme.CorusSpace
+import com.aurora.store.compose.theme.CorusType
+import com.aurora.store.data.model.AppSource
+import com.aurora.store.data.model.DownloadStatus
+import com.aurora.store.data.model.key
+import com.aurora.store.data.room.download.Download
+import com.aurora.store.data.room.update.Update
+import com.aurora.store.viewmodel.all.UpdatesViewModel
+
+@Composable
+private fun UpdatesSectionHeader(
+    title: String,
+    subtitle: String? = null,
+    actionLabel: String? = null,
+    onAction: () -> Unit = {}
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = CorusType.HeadlineMd,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            if (!actionLabel.isNullOrBlank()) {
+                CorusTextAction(text = actionLabel, onClick = onAction)
+            }
+        }
+        if (!subtitle.isNullOrBlank()) {
+            Text(
+                text = subtitle,
+                style = CorusType.LabelLg,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+fun UpdatesScreen(
+    viewModel: UpdatesViewModel = hiltViewModel(),
+    onNavigateTo: (Destination) -> Unit = {},
+    onRequestUpdate: (Update) -> Unit = {},
+    onRequestUpdateAll: (List<Update>) -> Unit = {},
+    onCancelUpdate: (String, AppSource) -> Unit = { _, _ -> },
+    onCancelAll: () -> Unit = {},
+    checkingPackages: Set<String> = emptySet()
+) {
+    val context = LocalContext.current
+    val updates by viewModel.updates.collectAsStateWithLifecycle()
+    val ignoredUpdates by viewModel.ignoredUpdates.collectAsStateWithLifecycle()
+    val downloads by viewModel.downloadsList.collectAsStateWithLifecycle()
+    val fetchingUpdates by viewModel.fetchingUpdates.collectAsStateWithLifecycle()
+
+    val updateMap = remember(updates, downloads) {
+        updates?.associateWith { update ->
+            downloads.find {
+                it.key == update.key && it.versionCode == update.versionCode
+            }
+        }
+    }
+
+    val groupedUpdates = remember(updateMap) {
+        val self = mutableListOf<Map.Entry<Update, Download?>>()
+        val main = mutableListOf<Map.Entry<Update, Download?>>()
+        val approval = mutableListOf<Map.Entry<Update, Download?>>()
+        val incompatible = mutableListOf<Map.Entry<Update, Download?>>()
+        updateMap?.entries?.forEach { entry ->
+            when {
+                entry.key.isSelfUpdate(context) -> self += entry
+                entry.key.isIncompatible -> incompatible += entry
+                entry.key.requiresOwnershipTransfer(context) -> approval += entry
+                else -> main += entry
+            }
+        }
+        listOf(self.toList(), main.toList(), approval.toList(), incompatible.toList())
+    }
+    val (selfEntries, mainEntries, approvalEntries, incompatibleEntries) = groupedUpdates
+
+    val mainAnyActive = mainEntries.any { it.value.isActive() }
+    val approvalAnyActive = approvalEntries.any { it.value.isActive() }
+
+    PullToRefreshBox(
+        modifier = Modifier.fillMaxSize(),
+        isRefreshing = fetchingUpdates,
+        onRefresh = { viewModel.fetchUpdates() }
+    ) {
+        when {
+            updateMap == null -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = CorusSpace.PageMargin,
+                        end = CorusSpace.PageMargin,
+                        bottom = CorusSpace.PageMargin
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
+                ) {
+                    items(10) { ShimmerUpdateItem() }
+                }
+            }
+
+            updateMap.isEmpty() && ignoredUpdates.isEmpty() -> {
+                Placeholder(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = CorusSpace.PageMargin),
+                    painter = painterResource(R.drawable.ic_updates),
+                    message = stringResource(R.string.details_no_updates),
+                    actionLabel = stringResource(R.string.check_updates),
+                    onAction = { viewModel.fetchUpdates() }
+                )
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = CorusSpace.PageMargin,
+                        end = CorusSpace.PageMargin,
+                        top = CorusSpace.GutterLG,
+                        bottom = CorusSpace.PageMargin
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+                ) {
+                    if (selfEntries.isNotEmpty()) {
+                        item(key = "header_self") {
+                            UpdatesSectionHeader(
+                                title = stringResource(R.string.updates_self_header),
+                                subtitle = stringResource(R.string.updates_self_desc)
+                            )
+                        }
+                        items(
+                            items = selfEntries,
+                            key = { "self-${it.key.key}" }
+                        ) { (update, download) ->
+                            AppUpdateItem(
+                                update = update,
+                                download = download,
+                                isChecking = update.packageName in checkingPackages,
+                                // Served from the Aurora OSS feed, not Play — there is
+                                // no app details page to open.
+                                onClick = {},
+                                onUpdate = { onRequestUpdate(update) },
+                                onCancel = { onCancelUpdate(update.packageName, update.source) }
+                            )
+                        }
+                        sectionGap("self")
+                    }
+
+                    if (mainEntries.isNotEmpty()) {
+                        item(key = "header_main") {
+                            val title = "${mainEntries.size} " + stringResource(
+                                if (mainEntries.size == 1) {
+                                    R.string.update_available
+                                } else {
+                                    R.string.updates_available
+                                }
+                            )
+                            val actionLabel = stringResource(
+                                if (mainAnyActive) {
+                                    R.string.download_cancel_all
+                                } else {
+                                    R.string.action_update_all
+                                }
+                            )
+                            UpdatesSectionHeader(
+                                title = title,
+                                actionLabel = actionLabel,
+                                onAction = {
+                                    if (mainAnyActive) {
+                                        onCancelAll()
+                                    } else {
+                                        onRequestUpdateAll(mainEntries.map { it.key })
+                                    }
+                                }
+                            )
+                        }
+                        updateItems(
+                            entries = mainEntries,
+                            keyPrefix = "main",
+                            onNavigateTo = onNavigateTo,
+                            onRequestUpdate = onRequestUpdate,
+                            onCancelUpdate = onCancelUpdate,
+                            checkingPackages = checkingPackages
+                        )
+                        sectionGap("main")
+                    }
+
+                    if (approvalEntries.isNotEmpty()) {
+                        item(key = "header_approval") {
+                            val actionLabel = stringResource(
+                                if (approvalAnyActive) {
+                                    R.string.download_cancel_all
+                                } else {
+                                    R.string.action_update_all
+                                }
+                            )
+                            UpdatesSectionHeader(
+                                title = stringResource(R.string.updates_approval_header),
+                                subtitle = stringResource(R.string.updates_approval_desc),
+                                actionLabel = actionLabel,
+                                onAction = {
+                                    if (approvalAnyActive) {
+                                        onCancelAll()
+                                    } else {
+                                        onRequestUpdateAll(approvalEntries.map { it.key })
+                                    }
+                                }
+                            )
+                        }
+                        updateItems(
+                            entries = approvalEntries,
+                            keyPrefix = "approval",
+                            onNavigateTo = onNavigateTo,
+                            onRequestUpdate = onRequestUpdate,
+                            onCancelUpdate = onCancelUpdate,
+                            checkingPackages = checkingPackages
+                        )
+                        sectionGap("approval")
+                    }
+
+                    if (incompatibleEntries.isNotEmpty()) {
+                        item(key = "header_incompatible") {
+                            UpdatesSectionHeader(
+                                title = stringResource(R.string.updates_incompatible_header),
+                                subtitle = stringResource(R.string.updates_incompatible_desc)
+                            )
+                        }
+                        updateItems(
+                            entries = incompatibleEntries,
+                            keyPrefix = "incompatible",
+                            onNavigateTo = onNavigateTo,
+                            onRequestUpdate = onRequestUpdate,
+                            onCancelUpdate = onCancelUpdate,
+                            checkingPackages = checkingPackages
+                        )
+                        sectionGap("incompatible")
+                    }
+
+                    if (ignoredUpdates.isNotEmpty()) {
+                        item(key = "header_ignored") {
+                            UpdatesSectionHeader(
+                                title = stringResource(R.string.updates_ignored_header),
+                                subtitle = stringResource(R.string.updates_ignored_desc)
+                            )
+                        }
+                        items(
+                            items = ignoredUpdates,
+                            key = { "ignored-${it.key}" }
+                        ) { update ->
+                            AppUpdateItem(
+                                update = update,
+                                onClick = {},
+                                onUnignore = {
+                                    viewModel.unignore(update.packageName, update.source)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.sectionGap(name: String) {
+    item(key = "section_gap_$name") {
+        Spacer(modifier = Modifier.height(CorusSpace.GutterXL))
+    }
+}
+
+private fun Download?.isActive(): Boolean {
+    if (this == null) return false
+    return !isFinished || status == DownloadStatus.COMPLETED
+}
+
+private fun LazyListScope.updateItems(
+    entries: List<Map.Entry<Update, Download?>>,
+    keyPrefix: String,
+    onNavigateTo: (Destination) -> Unit,
+    onRequestUpdate: (Update) -> Unit,
+    onCancelUpdate: (String, AppSource) -> Unit,
+    checkingPackages: Set<String>
+) {
+    items(
+        items = entries,
+        key = { "$keyPrefix-${it.key.key}" }
+    ) { (update, download) ->
+        AppUpdateItem(
+            update = update,
+            download = download,
+            isChecking = update.packageName in checkingPackages,
+            onClick = {
+                onNavigateTo(Destination.AppUpdate(update))
+            },
+            onUpdate = { onRequestUpdate(update) },
+            onCancel = { onCancelUpdate(update.packageName, update.source) }
+        )
+    }
+}

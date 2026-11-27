@@ -1,0 +1,4 @@
+• Stable Corus Store 1.0 by Codesick Labs
+• Native TV interface with four tabs: Home, Apps, Games, Updates
+• Catalog, download, and installer backend derived from Aurora Store
+• About and Settings show Codesick Labs attribution

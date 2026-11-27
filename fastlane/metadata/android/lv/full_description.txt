@@ -1,0 +1,13 @@
+Corus Store 1.0 is a native Android TV catalog with a remote-first interface. It offers with Home, Apps, Games, and Updates tabs, curated TV rows, search, app details, downloads, and one-tap installs.
+
+<b>Features:</b>
+
+• Four-tab TV navigation; cold launch lands on Home
+• Curated allowlist for genuine TV apps
+• Direct GitHub and F-Droid sources inside Apps, Games, and Search
+• Native device-account sign-in with compatible provider fallback
+• One-tap install with permission, tracker, and PIN confirmation gates
+• PINs, notification state, storage choices, and interests stay local
+• Corus blue/white/black/grey palette with a 2dp focus ring and 1.05 focused scale
+
+Built and released by Codesick Labs (github.com/Codesick-Labs). The catalog, download, and installer backend is derived from Aurora Store, an open-source GPL project. No platform logos, robot marks, or third-party brand artwork are used in Corus-owned screens. Corus Store is not affiliated with or endorsed by Aurora OSS, Google, Google Play, any catalog provider, device maker, or app publisher. Licensed GPL-3.0-or-later.

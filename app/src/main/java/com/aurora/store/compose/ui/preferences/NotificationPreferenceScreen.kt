@@ -1,0 +1,174 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Aurora OSS
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package com.aurora.store.compose.ui.preferences
+
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewWrapper
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.aurora.Constants
+import com.aurora.extensions.areNotificationsEnabled
+import com.aurora.extensions.isOAndAbove
+import com.aurora.store.R
+import com.aurora.store.compose.composable.CorusActionRow
+import com.aurora.store.compose.composable.CorusScaffoldHeader
+import com.aurora.store.compose.composable.CorusSectionTitle
+import com.aurora.store.compose.composable.CorusSettingsPanel
+import com.aurora.store.compose.composable.CorusSwitchRow
+import com.aurora.store.compose.preview.ThemePreviewProvider
+import com.aurora.store.compose.theme.CorusSpace
+import com.aurora.store.util.Preferences
+import com.aurora.store.util.Preferences.PREFERENCE_NOTIFICATION_PROGRESS
+import com.aurora.store.util.save
+
+@Composable
+fun NotificationPreferenceScreen() {
+    ScreenContent()
+}
+
+@Composable
+private fun ScreenContent() {
+    val context = LocalContext.current
+    val activity = LocalActivity.current as? ComponentActivity
+
+    var notificationsEnabled by remember { mutableStateOf(context.areNotificationsEnabled()) }
+    var showProgress by remember {
+        mutableStateOf(Preferences.getBoolean(context, PREFERENCE_NOTIFICATION_PROGRESS, true))
+    }
+
+    // Re-read the system notification state when returning from settings.
+    LifecycleResumeEffect(Unit) {
+        notificationsEnabled = context.areNotificationsEnabled()
+        onPauseOrDispose {}
+    }
+
+    // The channels users most likely want to fine-tune (sound, importance, on/off), paired
+    // with their display-name strings, deep-linked into the system per-channel settings.
+    val channels = listOf(
+        Constants.NOTIFICATION_CHANNEL_DOWNLOADS to R.string.notification_channel_downloads,
+        Constants.NOTIFICATION_CHANNEL_INSTALL to R.string.notification_channel_install,
+        Constants.NOTIFICATION_CHANNEL_UPDATES to R.string.notification_channel_updates,
+        Constants.NOTIFICATION_CHANNEL_ALERTS to R.string.notification_channel_alerts,
+        Constants.NOTIFICATION_CHANNEL_EXPORT to R.string.notification_channel_export
+    )
+
+    Scaffold(
+        topBar = {
+            CorusScaffoldHeader(
+                title = stringResource(R.string.title_notifications),
+                subtitle = stringResource(R.string.pref_notification_categories_desc),
+                backLabel = stringResource(R.string.notifications_back_home),
+                onBack = { activity?.onBackPressedDispatcher?.onBackPressed() }
+            )
+        }
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize()
+                .widthIn(max = 1024.dp)
+                .padding(horizontal = CorusSpace.PageMargin)
+                .padding(bottom = CorusSpace.PageMargin),
+            verticalArrangement = Arrangement.spacedBy(CorusSpace.Section)
+        ) {
+            if (!notificationsEnabled) {
+                item {
+                    CorusSettingsPanel {
+                        CorusActionRow(
+                            title = stringResource(R.string.pref_notification_disabled),
+                            subtitle = stringResource(R.string.pref_notification_disabled_desc),
+                            onClick = { openAppNotificationSettings(context) }
+                        )
+                    }
+                }
+            }
+
+            item {
+                CorusSettingsPanel {
+                    CorusSwitchRow(
+                        title = stringResource(R.string.pref_notification_progress),
+                        subtitle = stringResource(R.string.pref_notification_progress_desc),
+                        checked = showProgress,
+                        onCheckedChange = { checked ->
+                            showProgress = checked
+                            context.save(PREFERENCE_NOTIFICATION_PROGRESS, checked)
+                        }
+                    )
+                }
+            }
+
+            // Per-channel system settings are only meaningful on Android O+ where channels
+            // exist; on older versions the app-level toggle above is the only control.
+            if (isOAndAbove) {
+                item {
+                    CorusSectionTitle(text = stringResource(R.string.pref_notification_categories))
+                }
+                item {
+                    CorusSettingsPanel {
+                        channels.forEachIndexed { index, (channelId, nameRes) ->
+                            if (index > 0) {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                        .copy(alpha = 0.4f)
+                                )
+                            }
+                            CorusActionRow(
+                                title = stringResource(nameRes),
+                                onClick = { openChannelSettings(context, channelId) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun openAppNotificationSettings(context: android.content.Context) {
+    val intent = if (isOAndAbove) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData("package:${context.packageName}".toUri())
+    }
+    context.startActivity(intent)
+}
+
+private fun openChannelSettings(context: android.content.Context, channelId: String) {
+    val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        .putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
+    context.startActivity(intent)
+}
+
+@PreviewWrapper(ThemePreviewProvider::class)
+@Preview
+@Composable
+private fun NotificationPreferenceScreenPreview() {
+    ScreenContent()
+}

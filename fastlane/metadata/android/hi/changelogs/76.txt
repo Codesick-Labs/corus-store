@@ -1,0 +1,4 @@
+• Native Android TV storefront with Home, Apps, Games and Updates
+• Corus-only branding and remote-first focus states
+• Curated TV catalog and direct-source hardening
+• Native device-account sign-in and one-tap install preserved

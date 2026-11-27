@@ -1,0 +1,172 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK components
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Prepare release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > corus-release.jks
+            cat > signing.properties <<EOF
+          KEY_ALIAS=$KEY_ALIAS
+          KEY_PASSWORD=$KEY_PASSWORD
+          STORE_PASSWORD=$STORE_PASSWORD
+          STORE_FILE=corus-release.jks
+          EOF
+          elif [ -f app/testkey.jks ]; then
+            echo "No signing secrets configured; using the bundled AOSP test key for an installable release APK."
+            cat > signing.properties <<EOF
+          KEY_ALIAS=testkey
+          KEY_PASSWORD=testkey
+          STORE_PASSWORD=testkey
+          STORE_FILE=../app/testkey.jks
+          EOF
+          else
+            echo "No signing secrets configured; producing an unsigned release APK."
+          fi
+
+      - name: Verify tag matches app version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -n 1 | cut -d '"' -f 2)
+          TAG="${GITHUB_REF#refs/tags/v}"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "Tag v$TAG does not match versionName $VERSION"
+            exit 1
+          fi
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=${GITHUB_REF#refs/tags/}" >> "$GITHUB_ENV"
+
+      - name: Resolve fallback version
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -n 1 | cut -d '"' -f 2)
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        run: ./gradlew assembleVanillaRelease --no-daemon
+
+      - name: Ktlint report (non-blocking)
+        continue-on-error: true
+        run: ./gradlew ktlintCheck --no-daemon
+
+      - name: Stage release artifacts
+        run: |
+          APK=$(find app/build/outputs/apk/vanilla/release -maxdepth 1 -name '*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "No release APK was produced."
+            exit 1
+          fi
+          case "$APK" in
+            *unsigned*) SUFFIX="-unsigned" ;;
+            *) SUFFIX="" ;;
+          esac
+          ASSET="CorusStore-${APP_VERSION}-vanilla${SUFFIX}.apk"
+          cp "$APK" "$ASSET"
+          sha256sum "$ASSET" > SHA256SUMS.txt
+          echo "RELEASE_ASSET=$ASSET" >> "$GITHUB_ENV"
+          ls -lh "$ASSET" SHA256SUMS.txt
+
+      - name: Render update feed
+        run: |
+          SHA=$(sha256sum "$RELEASE_ASSET" | cut -d ' ' -f 1)
+          VERSION_CODE=$(grep -o 'versionCode = [0-9]*' app/build.gradle.kts | grep -o '[0-9]*' | head -n 1)
+          URL="https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/$RELEASE_ASSET"
+          cat > updates.json <<EOF
+          {
+            "feed_schema": "corus-update-1",
+            "version_name": "$APP_VERSION",
+            "version_code": "$VERSION_CODE",
+            "download_url": "$URL",
+            "release_page": "https://github.com/${{ github.repository }}/releases/tag/$RELEASE_TAG",
+            "icon_url": "",
+            "sha1": "",
+            "sha256": "$SHA",
+            "changelog": "See CHANGELOG for this Corus Store release.",
+            "size": "$(stat -c %s "$RELEASE_ASSET")",
+            "last_commit": "${{ github.sha }}",
+            "updated_on": "$(date -u +'%d %b %Y')",
+            "timestamp": "$(date -u +%s)"
+          }
+          EOF
+          cat updates.json
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Corus Store ${{ env.RELEASE_TAG }} by Codesick Labs
+          tag_name: ${{ env.RELEASE_TAG }}
+          body: |
+            ## Corus Store ${{ env.RELEASE_TAG }} — first public release
+
+            Corus Store is an independent, open-source Android TV storefront built and released by
+            Codesick Labs. This is the first stable public release.
+
+            ### Highlights
+
+            - Native Compose/Leanback TV interface with four tabs: Home, Apps, Games, Updates.
+            - Cold Leanback launch lands on Home; legacy tab preferences map to Apps, Games, Updates.
+            - Corus-only blue/white/black/grey visual system, transparent logo, 2dp focus ring, and
+              1.05 focused scale.
+            - Curated TV rows, native device-account sign-in, direct GitHub/F-Droid sources, and
+              one-tap installs.
+            - Local-only PINs, notification state, storage choices, and interests.
+
+            ### Verify this download
+
+            - APK: `CorusStore-${{ env.APP_VERSION }}-vanilla.apk`
+            - SHA-256: see `SHA256SUMS.txt`
+            - Source tag: `${{ env.RELEASE_TAG }}`
+            - Update feed: `updates.json`
+
+            ### Attribution and license
+
+            The native TV interface is Corus work; the catalog, download, and installer backend is
+            derived from Aurora Store, an open-source GPL project. Corus Store is not affiliated
+            with or endorsed by Aurora OSS, Google, Google Play, any device maker, or any app
+            publisher. Licensed GPL-3.0-or-later; required notices and license texts are attached.
+          files: |
+            CorusStore-*.apk
+            SHA256SUMS.txt
+            updates.json
+            CHANGELOG
+            LICENSE
+            LICENSES/**
+            REUSE.toml
+            NOTICE.md
+            THIRD_PARTY_LICENSES.md
+            DISTRIBUTION.md
+            DISCLAIMER.md
+            POLICY.md
+          generate_release_notes: false

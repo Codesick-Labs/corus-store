@@ -1,0 +1,31 @@
+<!--
+  ~ Corus Store Android TV launcher banner.
+  ~ Based on Aurora Store (GPL-3.0-or-later), Copyright (C) 2021 Rahul Kumar Patel.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="3200"
+    android:viewportHeight="1800">
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M0,0H3200V1800H0Z" />
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M2000,0H3200V1800H2000Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M1050,500A500,500 0 1,0 1050,1300"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="180"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M1600,510H2860V700H1600Z" />
+    <path
+        android:fillColor="#D7E7FF"
+        android:pathData="M1600,830H2680V1020H1600Z" />
+    <path
+        android:fillColor="#9AA5B5"
+        android:pathData="M1600,1150H2450V1340H1600Z" />
+</vector>

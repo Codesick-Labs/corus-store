@@ -1,0 +1,37 @@
+# Corus Store changelog
+
+## v1.0 (77)
+
+- Stable Corus Store release by Codesick Labs.
+- Native TV interface and Corus branding maintained by Codesick Labs.
+- Catalog, download, and installer backend derived from Aurora Store, an open-source GPL project.
+- About and Settings now identify Codesick Labs and the Aurora Store-derived backend.
+- Four pager tabs remain exactly Home, Apps, Games, Updates; cold launch lands on Home.
+- Curated TV rows, direct GitHub/F-Droid sources, one-tap installs, and local privacy gates retained.
+- Adding a device Google account from Account Manager now activates it as the signed-in session.
+- No affiliation with or endorsement from Aurora OSS, Google, or Google Play.
+
+## v4.8.4-cor.1 (76)
+
+- Native Android TV storefront with exactly four pager tabs: Home, Apps, Games, Updates.
+- Cold Leanback launches land on Home; legacy tab preference maps to Apps, Games, Updates.
+- Corus-only palette, transparent navbar logo, 2dp focus ring, and 1.05 focused scale.
+- Curated TV catalog keeps genuine living-room apps visible across Home, Apps, and Search.
+- Direct GitHub and F-Droid sources stay inside Apps, Games, and Search; Home remains catalog-sourced.
+- Native device-account sign-in with stock provider, GSF, and microG fallback paths.
+- Hardened remote catalogs: HTTPS host allowlist, size/count caps, SHA-256 checks, 6h TTL, and failure cooldown.
+- One-tap install, tracker warning, paid-app confirmation, and local PIN gates preserved.
+- GitHub Actions release workflow with checksum file and signed-or-unsigned APK publishing.
+
+## v0.1.2 — Corus Core
+
+- Top bar rebalanced around the Corus logo; utilities remain right-aligned.
+- Settings footer and version styling finalized for 1920x1080 TV.
+- Account screens use generic device-account wording.
+- Visual, brand, and remote-focus audit passed.
+
+## v0.1 — Stable Corus Core
+
+- Initial native TV pager, catalog curation, and Corus branding.
+- Application ID set to `com.corus.store`; Android 11 target SDK pinned to 30.
+- Baseline debug build verified on a 1920x1080 Android TV device.

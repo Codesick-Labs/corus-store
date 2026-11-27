@@ -1,0 +1,44 @@
+<!--
+  ~ Corus Store welcome illustration: install download arrow.
+  ~ Original Corus brand artwork, blue / white / black / grey only.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="320dp"
+    android:viewportWidth="320"
+    android:viewportHeight="320">
+    <path
+        android:fillColor="#0B57D0"
+        android:pathData="M40,40H280V280H40Z" />
+    <!-- Download arrow box -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M110,110H210V210H110Z"
+        android:strokeColor="#1A73E8"
+        android:strokeWidth="16"
+        android:strokeLineCap="round" />
+    <!-- Down arrow -->
+    <path
+        android:fillColor="#1A73E8"
+        android:pathData="M150,140L160,150L170,140L160,160L150,150Z"
+        android:strokeColor="#1A73E8"
+        android:strokeWidth="14"
+        android:strokeLineCap="round" />
+    <!-- Check mark inside box -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M145,175L160,190L185,165"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="16"
+        android:strokeLineCap="round" />
+    <!-- Sparkles -->
+    <path
+        android:fillColor="#D7E7FF"
+        android:pathData="M90,150a6,6 0,1 1,12,0a6,6 0,1 1,-12,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M230,130a4,4 0,1 1,8,0a4,4 0,1 1,-8,0" />
+    <path
+        android:fillColor="#D7E7FF"
+        android:pathData="M110,210a8,8 0,1 1,16,0a8,8 0,1 1,-16,0" />
+</vector>

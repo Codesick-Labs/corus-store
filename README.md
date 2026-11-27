@@ -8,7 +8,7 @@ Released by [Codesick Labs](https://github.com/Codesick-Labs).
 
 **First public release: Corus Store 1.0** — version code `77`, tag `v1.0`.
 
-**Current patch: Corus Store 1.0.2** — version code `79`, tag `v1.0.2`.
+**Current patch: Corus Store 1.0.3** — version code `80`, tag `v1.0.3`.
 
 Corus Store is a native Android TV catalog client with a remote-first interface for the living room.
 It brings browsing, search, app details, updates, downloads, and one-tap installs into a clean
@@ -47,6 +47,13 @@ are used in Corus-owned chrome.
 - Corus self-updates now show an icon, real release notes, and a working AppDetails page.
 - Hardcoded PVR Live curation was removed; TV cards are now selected by eligibility and Play chart
   data. The on-device recommendation engine plan is in `RECOMMENDATIONS.md`.
+
+### What's new in 1.0.3
+
+- Added on-device recommendation signals from searches, installs, updates, downloads, and favourites.
+- Added ranked TV-safe rows: recommended, because you searched, and popular in your region.
+- Added a personalization toggle and local signal clearing in Settings.
+- Regional charts use locale/account region; no location permission or profile upload is used.
 
 ## Sign-in requirements
 
@@ -94,14 +101,14 @@ More screens: [Search](fastlane/metadata/android/en-US/images/tvScreenshots/05-s
 | Kotlin package | `com.aurora.store` |
 | Minimum SDK | 23 |
 | Target SDK | 30 |
-| Version | `1.0.2` (79) |
+| Version | `1.0.3` (80) |
 | Build variant | `vanilla` |
 | Debug application ID | `com.corus.store.debug` |
 
 JDK 21 is required.
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+$env:JAVA_HOME = "<JDK 21 home>"
 .\gradlew.bat assembleVanillaDebug
 .\gradlew.bat assembleVanillaRelease
 ```
@@ -117,14 +124,14 @@ violations; new work is expected to add none.
 
 ## Install
 
-Download `CorusStore-1.0.2-vanilla.apk` from the
-[v1.0.2 release](https://github.com/Codesick-Labs/corus-store/releases/tag/v1.0.2), allow
+Download `CorusStore-1.0.3-vanilla.apk` from the
+[v1.0.3 release](https://github.com/Codesick-Labs/corus-store/releases/tag/v1.0.3), allow
 installation from the source you are using, and install it on your Android TV device.
 
 For manual installation with `adb`:
 
 ```powershell
-adb install -r CorusStore-1.0.2-vanilla.apk
+adb install -r CorusStore-1.0.3-vanilla.apk
 ```
 
 The release asset is signed with the configured Codesick Labs key when release secrets are present.

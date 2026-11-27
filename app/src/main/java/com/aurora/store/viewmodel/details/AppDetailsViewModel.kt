@@ -45,6 +45,7 @@ import com.aurora.store.data.model.PlexusReport
 import com.aurora.store.data.model.Report
 import com.aurora.store.data.model.Scores
 import com.aurora.store.data.providers.AuthProvider
+import com.aurora.store.data.recommendation.CorusUserSignalStore
 import com.aurora.store.data.room.download.Download
 import com.aurora.store.data.room.favourite.Favourite
 import com.aurora.store.data.room.favourite.FavouriteDao
@@ -97,7 +98,8 @@ class AppDetailsViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
     private val exodusRepository: ExodusRepository,
     private val fdroidRepository: FDroidRepository,
-    private val githubRepository: GitHubRepository
+    private val githubRepository: GitHubRepository,
+    private val signalStore: CorusUserSignalStore
 ) : ViewModel() {
 
     private val _app = MutableStateFlow<App?>(null)
@@ -226,6 +228,7 @@ class AppDetailsViewModel @Inject constructor(
 
     fun fetchAppDetails(packageName: String, source: AppSource = AppSource.PLAY) {
         _source.value = source
+        signalStore.recordPackages(listOf(packageName))
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 // Corus itself is not on Play and is not in the bundled GitHub catalog.
@@ -282,6 +285,7 @@ class AppDetailsViewModel @Inject constructor(
                     emptyList()
                 }
                 _app.value = entry
+                signalStore.recordApp(entry)
                 seedStateFromDownload(packageName, resolvedSource)
             } catch (exception: GooglePlayException.AuthException) {
                 // The saved Play token has been rejected mid-session. Hand off to

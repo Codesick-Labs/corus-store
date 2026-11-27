@@ -286,7 +286,9 @@ private fun ScreenContent(
                 onRequestSearch = ::onRequestSearch,
                 onVoiceSearch = { showVoiceSearch = true },
                 onFilterSelected = onFilterSelected,
-                onAppClick = onAppClick
+                recommendedApps = recommendedApps,
+                onAppClick = onAppClick,
+                onSearchAppClick = onSearchAppClick
             )
         }
     }
@@ -594,12 +596,14 @@ private fun SearchResultsContent(
     results: LazyPagingItems<App>,
     fdroidResults: List<App> = emptyList(),
     githubResults: List<App> = emptyList(),
+    recommendedApps: List<CorusSearchApp> = emptyList(),
     selectedFilter: Int,
     onQueryChange: (String) -> Unit,
     onRequestSearch: (String) -> Unit,
     onVoiceSearch: () -> Unit,
     onFilterSelected: (Int) -> Unit,
-    onAppClick: (App) -> Unit
+    onAppClick: (App) -> Unit,
+    onSearchAppClick: (CorusSearchApp) -> Unit = {}
 ) {
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -614,6 +618,35 @@ private fun SearchResultsContent(
             onVoiceSearch = onVoiceSearch,
             onFilterSelected = onFilterSelected
         )
+
+        if (recommendedApps.isNotEmpty()) {
+            Column(
+                modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
+                verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
+            ) {
+                Text(
+                    text = stringResource(R.string.corus_because_you_searched, query),
+                    style = CorusType.HeadlineMd,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                FlowRow(
+                    maxItemsInEachRow = 4,
+                    horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
+                    verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+                ) {
+                    recommendedApps.take(4).forEach { app ->
+                        CorusAppCard(
+                            modifier = Modifier.width(CorusTv.CardWidth),
+                            title = app.title,
+                            subtitle = app.subtitle,
+                            iconUrl = app.thumbnailUrl,
+                            fallbackIconUrl = app.iconUrl,
+                            onClick = { onSearchAppClick(app) }
+                        )
+                    }
+                }
+            }
+        }
 
         val refreshState = results.loadState.refresh
         val hasCatalogResults = fdroidResults.isNotEmpty() || githubResults.isNotEmpty()

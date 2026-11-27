@@ -1,8 +1,8 @@
 # Corus Store recommendation engine plan
 
-Status: **approved direction; engine implementation planned for v1.0.3**. The package-specific
-PVR Live entry was removed in v1.0.2. Home, Apps, and Search now rely on Corus TV eligibility plus
-the device-profile-scoped Play catalog until the ranking layer lands.
+Status: **implemented in v1.0.3**. The package-specific PVR Live entry was removed in v1.0.2.
+Home, Apps, Games, and Search now rank the device-profile-scoped Play catalog on-device using local
+signals and regional chart order.
 
 ## 1. Why the old behavior was wrong
 
@@ -32,8 +32,9 @@ Recommendations should be:
 - Package remains `com.aurora.store`; applicationId remains `com.corus.store`.
 - Native Compose/Leanback TV UI, Corus palette, `2dp` focus ring, and `1.05` focus scale remain.
 - One-tap install gates remain: install permission, tracker warning, paid confirmation, and PIN.
-- `CorusTvCatalogPolicy` remains the hard TV-safety filter. Mobile-only permissions/descriptions
-  stay excluded.
+- `CorusTvCatalogPolicy` remains the hard TV-safety filter. Recommendation rows accept either its
+  strict TV eligibility verdict or the same metadata/chart fallback Home already uses; both
+  exclude mobile-only permissions and descriptions.
 - Anonymous/guest mode works with regional and catalog signals only.
 - microG remains the first native account path; WebView fallback remains for stock GMS.
 
@@ -117,7 +118,8 @@ score = 0.30 * searchAffinity
 
 Rules:
 
-- Hard-reject anything failing `CorusTvCatalogPolicy.isSupported`.
+- Hard-reject anything failing `CorusTvCatalogPolicy.isSupported` or
+  `CorusTvCatalogPolicy.isCatalogFallback`.
 - Hard-reject installed apps from generic recommendation rows.
 - Cap three cards per category and two per developer in a single row.
 - Reserve one slot in every five cards for fresh discovery.
@@ -157,8 +159,8 @@ All rows keep existing `2dp` focus ring, `1.05` scale, Corus spacing, and one-ta
 | Release | Scope |
 | --- | --- |
 | v1.0.2 | Remove hardcoded PVR Live; publish this plan |
-| v1.0.3 | Signal store, region catalog provider, ranking engine, Home/Apps/Games rows |
-| v1.1.0 | Search-ranked recommendations, region override UI, tuning, A/B-free local evaluation |
+| v1.0.3 | Signal store, region catalog provider, ranking engine, Home/Apps/Games/Search rows, Settings controls |
+| v1.1.0 | Region override UI, tuning, A/B-free local evaluation |
 
 ## 8. Acceptance criteria
 

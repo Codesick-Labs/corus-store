@@ -38,16 +38,19 @@ import com.aurora.store.compose.composable.CorusTvAppGrid
 import com.aurora.store.compose.composable.Placeholder
 import com.aurora.store.compose.composable.ShimmerCarouselSection
 import com.aurora.store.compose.navigation.Destination
+import com.aurora.store.compose.ui.recommendation.CorusRecommendationSection
 import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.theme.CorusType
 import com.aurora.store.data.mapper.FDroidAppMapper
 import com.aurora.store.data.mapper.GitHubAppMapper
 import com.aurora.store.data.model.ViewState
 import com.aurora.store.data.model.appSource
+import com.aurora.store.data.tv.CorusTvMode
 import com.aurora.store.viewmodel.apps.FDroidBrowseViewModel
 import com.aurora.store.viewmodel.apps.GitHubBrowseViewModel
 import com.aurora.store.viewmodel.category.CategoryViewModel
 import com.aurora.store.viewmodel.homestream.StreamViewModel
+import com.aurora.store.viewmodel.recommendation.CorusRecommendationViewModel
 import com.aurora.store.viewmodel.topchart.TopChartViewModel
 
 internal fun category(pageType: Int): StreamContract.Category =
@@ -101,6 +104,9 @@ fun AppsGamesScreen(
     categoryViewModel: CategoryViewModel = hiltViewModel(key = "category_$pageType"),
     fdroidViewModel: FDroidBrowseViewModel = hiltViewModel(key = "fdroid_$pageType"),
     githubViewModel: GitHubBrowseViewModel = hiltViewModel(key = "github_$pageType"),
+    recommendationViewModel: CorusRecommendationViewModel = hiltViewModel(
+        key = "recommendation_$pageType"
+    ),
     onNavigateTo: (Destination) -> Unit = {}
 ) {
     val isGamesPage = pageType == 1
@@ -109,8 +115,10 @@ fun AppsGamesScreen(
     } else {
         TopChartsContract.Type.APPLICATION
     }
+    val recommendationMode = if (isGamesPage) CorusTvMode.GAMES else CorusTvMode.APPS
     LaunchedEffect(chartType) {
         topChartViewModel.getStreamCluster(chartType, TopChartsContract.Chart.TOP_SELLING_FREE)
+        recommendationViewModel.refresh(recommendationMode)
     }
 
     val filterLabels = (
@@ -158,6 +166,13 @@ fun AppsGamesScreen(
             .map(FDroidAppMapper::toApp)
     }
     val githubApps by githubViewModel.apps.collectAsStateWithLifecycle()
+    val recommendations by recommendationViewModel.rows.collectAsStateWithLifecycle()
+    val rankedApps = remember(recommendations, recommendationMode) {
+        when (recommendationMode) {
+            CorusTvMode.GAMES -> recommendations.recommended + recommendations.popular
+            else -> recommendations.recommended + recommendations.searched + recommendations.popular
+        }.distinctBy { it.packageName }.take(8)
+    }
     val visibleGithubApps = remember(githubApps, allPlayApps, visibleFdroidApps, pageType) {
         val knownPackages = buildSet {
             addAll(allPlayApps.map { it.packageName })
@@ -205,6 +220,18 @@ fun AppsGamesScreen(
                 selectedIndex = selectedFilter,
                 onFilterSelected = { selectedFilter = it }
             )
+        }
+
+        if (rankedApps.isNotEmpty()) {
+            item(key = "catalog_ranked") {
+                CorusRecommendationSection(
+                    title = stringResource(R.string.corus_recommended_for_you),
+                    apps = rankedApps,
+                    onAppClick = { app ->
+                        onNavigateTo(Destination.AppDetails(app.packageName, app.appSource()))
+                    }
+                )
+            }
         }
 
         when {

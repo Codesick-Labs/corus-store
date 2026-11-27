@@ -31,6 +31,12 @@
     <string name="corus_tagline" translatable="false">"TV app catalog"</string>
     <string name="corus_featured" translatable="false">"Featured for you"</string>
     <string name="corus_recommended" translatable="false">"Recommended on Corus"</string>
+    <string name="corus_recommended_for_you" translatable="false">"Recommended for you"</string>
+    <string name="corus_because_you_searched" translatable="false">"Because you searched %1$s"</string>
+    <string name="corus_popular_in" translatable="false">"Popular in %1$s"</string>
+    <string name="corus_recommendations_title" translatable="false">"Recommendations"</string>
+    <string name="corus_recommendations_summary" translatable="false">"Rank TV apps using local activity and regional charts"</string>
+    <string name="corus_clear_recommendation_signals" translatable="false">"Clear signals"</string>
     <string name="corus_tv_optimized" translatable="false">"TV-friendly"</string>
     <string name="corus_no_tv_apps" translatable="false">"No TV-compatible apps found"</string>
     <string name="corus_tv_signals_found" translatable="false">"Detected"</string>

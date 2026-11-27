@@ -349,8 +349,8 @@ fun SetupInterestsPanel(selected: Set<Int>, onToggle: (Int) -> Unit) {
 }
 
 /**
- * Permission step. JIO STB and other custom TV firmwares often deny installer access at first
- * run even though the manifest declares it, so the user must explicitly allow Corus here.
+ * Permission step. Some custom TV firmwares deny installer access at first run even though the
+ * manifest declares it, so the user must explicitly allow Corus here.
  */
 @Composable
 fun SetupPermissionsPanel(

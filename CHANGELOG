@@ -1,5 +1,14 @@
 # Corus Store changelog
 
+## v1.0.3 (80)
+
+- Added an on-device recommendation engine driven by recent searches, installed apps, downloads,
+  updates, favourites, and app-detail opens.
+- Added ranked TV-safe rows for Recommended, Because you searched, and Popular in your region.
+- Added a personalization toggle and local recommendation signal clearing in Settings.
+- Regional charts use the device locale or Play account region; no location permission or personal
+  profile upload is used.
+
 ## v1.0.2 (79)
 
 - Added a WebView Google sign-in fallback for stock GMS/GSF devices that cannot mint the Play AUTH token.

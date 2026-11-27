@@ -22,7 +22,7 @@ affiliated with or endorsed by Aurora OSS, Google, Google Play, or any app publi
 PowerShell example:
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
+$env:JAVA_HOME = "<JDK 21 home>"
 .\gradlew.bat assembleVanillaDebug --no-daemon
 ```
 

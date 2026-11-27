@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurora.gplayapi.data.models.App
 import com.aurora.gplayapi.data.models.Category
@@ -37,6 +38,7 @@ import com.aurora.store.compose.composable.CorusSectionWithAction
 import com.aurora.store.compose.composable.CorusTvAppGrid
 import com.aurora.store.compose.composable.Placeholder
 import com.aurora.store.compose.composable.ShimmerCarouselSection
+import com.aurora.store.compose.ui.recommendation.CorusRecommendationSection
 import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.theme.CorusType
 import com.aurora.store.data.model.ViewState
@@ -44,6 +46,7 @@ import com.aurora.store.data.tv.CorusTvCatalogPolicy
 import com.aurora.store.data.tv.CorusTvMode
 import com.aurora.store.viewmodel.category.CategoryViewModel
 import com.aurora.store.viewmodel.homestream.StreamViewModel
+import com.aurora.store.viewmodel.recommendation.CorusRecommendationViewModel
 import com.aurora.store.viewmodel.topchart.TopChartViewModel
 
 private data class HomeCluster(val apps: List<App>, val anchor: StreamCluster? = null)
@@ -127,6 +130,7 @@ internal fun HomeDiscoverContent(
     categoryViewModel: CategoryViewModel,
     appChartViewModel: TopChartViewModel,
     gameChartViewModel: TopChartViewModel,
+    recommendationViewModel: CorusRecommendationViewModel = hiltViewModel(key = "recommendation_home"),
     favourites: List<App> = emptyList(),
     onAppClick: (App) -> Unit,
     onHeaderClick: (StreamCluster) -> Unit,
@@ -148,6 +152,7 @@ internal fun HomeDiscoverContent(
             TopChartsContract.Type.GAME,
             TopChartsContract.Chart.TOP_SELLING_FREE
         )
+        recommendationViewModel.refresh(CorusTvMode.APPS)
     }
 
     val state by streamViewModel.liveData.observeAsState()
@@ -155,6 +160,10 @@ internal fun HomeDiscoverContent(
     val appChartState by appChartViewModel.state.collectAsStateWithLifecycle()
     val gameChartState by gameChartViewModel.state.collectAsStateWithLifecycle()
     val appCuratedApps by appChartViewModel.curatedApps.collectAsStateWithLifecycle()
+    val recommendations by recommendationViewModel.rows.collectAsStateWithLifecycle()
+    val hasRecommendationRows = recommendations.recommended.isNotEmpty() ||
+        recommendations.searched.isNotEmpty() ||
+        recommendations.popular.isNotEmpty()
 
     @Suppress("UNCHECKED_CAST")
     val homeStash = (state as? ViewState.Success<*>)?.data as? HomeStash
@@ -225,7 +234,11 @@ internal fun HomeDiscoverContent(
         contentPadding = PaddingValues(bottom = CorusSpace.PageMargin),
         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
     ) {
-        if (favourites.isEmpty() && appCluster.apps.isEmpty() && gameCluster.apps.isEmpty()) {
+        if (favourites.isEmpty() &&
+            appCluster.apps.isEmpty() &&
+            gameCluster.apps.isEmpty() &&
+            !hasRecommendationRows
+        ) {
             if (state !is ViewState.Success<*> && state !is ViewState.Error) {
                 items(3) { ShimmerCarouselSection() }
             } else {
@@ -276,6 +289,42 @@ internal fun HomeDiscoverContent(
                         onAppClick = onAppClick
                     )
                 }
+            }
+        }
+
+        if (recommendations.recommended.isNotEmpty()) {
+            item(key = "corus_recommended_for_you") {
+                CorusRecommendationSection(
+                    title = stringResource(R.string.corus_recommended_for_you),
+                    apps = recommendations.recommended,
+                    onAppClick = onAppClick
+                )
+            }
+        }
+
+        if (recommendations.searched.isNotEmpty()) {
+            item(key = "corus_because_you_searched") {
+                CorusRecommendationSection(
+                    title = stringResource(
+                        R.string.corus_because_you_searched,
+                        recommendations.searchTerm
+                    ),
+                    apps = recommendations.searched,
+                    onAppClick = onAppClick
+                )
+            }
+        }
+
+        if (recommendations.popular.isNotEmpty()) {
+            item(key = "corus_popular_in") {
+                CorusRecommendationSection(
+                    title = stringResource(
+                        R.string.corus_popular_in,
+                        recommendations.regionLabel
+                    ),
+                    apps = recommendations.popular,
+                    onAppClick = onAppClick
+                )
             }
         }
 

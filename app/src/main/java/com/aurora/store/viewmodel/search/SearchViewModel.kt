@@ -43,6 +43,8 @@ import com.aurora.store.data.model.SearchFilter
 import com.aurora.store.data.model.appSource
 import com.aurora.store.data.paging.GenericPagingSource.Companion.manualPager
 import com.aurora.store.data.providers.AuthProvider
+import com.aurora.store.data.recommendation.CorusRecommendationRepository
+import com.aurora.store.data.recommendation.CorusUserSignalStore
 import com.aurora.store.data.tv.CorusCuratedPlayRepository
 import com.aurora.store.data.tv.CorusTvCatalogPolicy
 import com.aurora.store.data.tv.CorusTvMode
@@ -76,6 +78,8 @@ class SearchViewModel @Inject constructor(
     private val fdroidRepository: FDroidRepository,
     private val githubRepository: GitHubRepository,
     private val curatedPlayRepository: CorusCuratedPlayRepository,
+    private val recommendationRepository: CorusRecommendationRepository,
+    private val signalStore: CorusUserSignalStore,
     private val json: Json,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
@@ -322,6 +326,22 @@ class SearchViewModel @Inject constructor(
         githubCandidates = emptyList()
         playPackageNames.clear()
         if (normalizedQuery.isBlank()) return
+
+        signalStore.recordQuery(normalizedQuery)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val ranked = recommendationRepository.rows(CorusTvMode.APPS)
+                    .let { it.recommended + it.searched + it.popular }
+                    .distinctBy { it.packageName }
+                    .take(RECOMMENDED_LIMIT)
+                    .map(::toSearchApp)
+                if (ranked.isNotEmpty()) _recommendedApps.value = ranked
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                // Keep the existing discovery strip when rankings are unavailable.
+            }
+        }
 
         fdroidJob = viewModelScope.launch(Dispatchers.IO) {
             fdroidRepository.ensureLoaded()

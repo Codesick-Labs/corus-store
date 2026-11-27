@@ -65,6 +65,7 @@ import com.aurora.store.data.FDroidRepository
 import com.aurora.store.data.model.Installer
 import com.aurora.store.data.model.PermissionType
 import com.aurora.store.viewmodel.commons.MoreViewModel
+import com.aurora.store.viewmodel.preferences.CorusRecommendationSettingsViewModel
 import com.aurora.store.viewmodel.preferences.FDroidSettingsViewModel
 import com.aurora.store.viewmodel.preferences.GitHubSettingsViewModel
 
@@ -73,12 +74,14 @@ fun SettingsScreen(
     onNavigateTo: (Destination) -> Unit,
     viewModel: MoreViewModel = hiltViewModel(),
     fdroidViewModel: FDroidSettingsViewModel = hiltViewModel(),
-    githubViewModel: GitHubSettingsViewModel = hiltViewModel()
+    githubViewModel: GitHubSettingsViewModel = hiltViewModel(),
+    recommendationViewModel: CorusRecommendationSettingsViewModel = hiltViewModel()
 ) {
     val account by viewModel.accountPresentation.collectAsStateWithLifecycle()
     val setup by viewModel.setupPresentation.collectAsStateWithLifecycle()
     val fdroidState by fdroidViewModel.state.collectAsStateWithLifecycle()
     val githubState by githubViewModel.state.collectAsStateWithLifecycle()
+    val recommendationsEnabled by recommendationViewModel.enabled.collectAsStateWithLifecycle()
     val sessionLabel = if (account.isAnonymous) {
         stringResource(R.string.account_anonymous)
     } else {
@@ -149,7 +152,10 @@ fun SettingsScreen(
         githubReloadLabel = githubReloadLabel,
         githubCanReload = githubState.enabled && !githubState.isRefreshing,
         onGithubEnabledChange = githubViewModel::setEnabled,
-        onGithubReload = githubViewModel::reload
+        onGithubReload = githubViewModel::reload,
+        recommendationsEnabled = recommendationsEnabled,
+        onRecommendationsEnabledChange = recommendationViewModel::setEnabled,
+        onClearRecommendationSignals = recommendationViewModel::clearSignals
     )
 }
 
@@ -176,7 +182,10 @@ private fun ScreenContent(
     githubReloadLabel: String = "",
     githubCanReload: Boolean = false,
     onGithubEnabledChange: (Boolean) -> Unit = {},
-    onGithubReload: () -> Unit = {}
+    onGithubReload: () -> Unit = {},
+    recommendationsEnabled: Boolean = true,
+    onRecommendationsEnabledChange: (Boolean) -> Unit = {},
+    onClearRecommendationSignals: () -> Unit = {}
 ) {
     val activity = LocalActivity.current as? ComponentActivity
 
@@ -345,6 +354,30 @@ private fun ScreenContent(
                                     primary = false,
                                     enabled = githubCanReload,
                                     onClick = onGithubReload
+                                )
+                            }
+                        )
+                    }
+                }
+
+                item { SectionHeading(titleRes = R.string.corus_recommendations_title) }
+                item {
+                    CorusSettingsPanel {
+                        CorusSwitchRow(
+                            title = stringResource(R.string.corus_recommendations_title),
+                            subtitle = stringResource(R.string.corus_recommendations_summary),
+                            checked = recommendationsEnabled,
+                            onCheckedChange = onRecommendationsEnabledChange
+                        )
+                        CorusOverlayDivider()
+                        CorusSettingsRow(
+                            title = stringResource(R.string.corus_clear_recommendation_signals),
+                            subtitle = stringResource(R.string.corus_recommendations_summary),
+                            trailing = {
+                                CorusPillButton(
+                                    text = stringResource(R.string.action_clear),
+                                    primary = false,
+                                    onClick = onClearRecommendationSignals
                                 )
                             }
                         )

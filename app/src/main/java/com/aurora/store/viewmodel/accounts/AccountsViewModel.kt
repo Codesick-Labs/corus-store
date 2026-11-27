@@ -16,6 +16,7 @@ import com.aurora.store.data.model.AccountType
 import com.aurora.store.data.providers.AuthProvider
 import com.aurora.store.data.providers.GoogleAccountTokenProvider
 import com.aurora.store.data.room.account.Account
+import com.aurora.store.util.SignInError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +47,13 @@ class AccountsViewModel @Inject constructor(
     val removeResult = _removeResult.asSharedFlow()
 
     /** Outcome of an account add. SIGNED_IN means the new account is now the active session. */
-    enum class AddResult { ADDED, SIGNED_IN, FAILED }
+    sealed interface AddResult {
+        data object ADDED : AddResult
+        data object SIGNED_IN : AddResult
+        data class FAILED(val reason: FailureReason = FailureReason.GENERIC) : AddResult
+
+        enum class FailureReason { GENERIC, UNREGISTERED_ON_API_CONSOLE }
+    }
 
     private val _addResult = MutableSharedFlow<AddResult>()
     val addResult = _addResult.asSharedFlow()
@@ -104,7 +111,7 @@ class AccountsViewModel @Inject constructor(
                 onSuccess = { AddResult.ADDED },
                 onFailure = { exception ->
                     Log.e(TAG, "Failed to add anonymous account", exception)
-                    AddResult.FAILED
+                    AddResult.FAILED()
                 }
             )
             _addResult.emit(result)
@@ -140,7 +147,12 @@ class AccountsViewModel @Inject constructor(
                 onSuccess = { AddResult.SIGNED_IN },
                 onFailure = { exception ->
                     Log.e(TAG, "Failed to sign in device account $email", exception)
-                    AddResult.FAILED
+                    val reason = if (SignInError.isUnregisteredOnApiConsole(exception)) {
+                        AddResult.FailureReason.UNREGISTERED_ON_API_CONSOLE
+                    } else {
+                        AddResult.FailureReason.GENERIC
+                    }
+                    AddResult.FAILED(reason)
                 }
             )
             _addResult.emit(result)

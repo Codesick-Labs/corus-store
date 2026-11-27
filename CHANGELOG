@@ -1,5 +1,10 @@
 # Corus Store changelog
 
+## v1.0.1 (78)
+
+- Stock-GMS/GSF device-account sign-in failures now show a precise explanation instead of a generic toast.
+- The native AccountManager attempt is unchanged; microG-backed TV sign-in and anonymous mode remain unaffected.
+
 ## v1.0 (77)
 
 - Stable Corus Store release by Codesick Labs.

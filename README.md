@@ -8,6 +8,8 @@ Released by [Codesick Labs](https://github.com/Codesick-Labs).
 
 **First public release: Corus Store 1.0** — version code `77`, tag `v1.0`.
 
+**Current patch: Corus Store 1.0.1** — version code `78`, tag `v1.0.1`.
+
 Corus Store is a native Android TV catalog client with a remote-first interface for the living room.
 It brings browsing, search, app details, updates, downloads, and one-tap installs into a clean
 blue, white, black, and grey storefront designed around D-pad navigation.
@@ -25,6 +27,13 @@ are used in Corus-owned chrome.
   `1.05` focused scale.
 - Curated TV rows, native sign-in, direct GitHub/F-Droid sources, and one-tap installs.
 - Release automation with checksums, a release-specific update feed, and license notices.
+
+### What's new in 1.0.1
+
+- Stock-GMS/GSF device-account sign-in failures now explain that Corus is not registered for the
+  Play token instead of showing a generic toast.
+- The native AccountManager attempt is unchanged; microG-backed TV sign-in and anonymous mode
+  remain unaffected.
 
 ## Features
 
@@ -63,7 +72,7 @@ More screens: [Search](fastlane/metadata/android/en-US/images/tvScreenshots/05-s
 | Kotlin package | `com.aurora.store` |
 | Minimum SDK | 23 |
 | Target SDK | 30 |
-| Version | `1.0` (77) |
+| Version | `1.0.1` (78) |
 | Build variant | `vanilla` |
 | Debug application ID | `com.corus.store.debug` |
 
@@ -86,14 +95,14 @@ violations; new work is expected to add none.
 
 ## Install
 
-Download `CorusStore-1.0-vanilla.apk` from the
-[v1.0 release](https://github.com/Codesick-Labs/corus-store/releases/tag/v1.0), allow installation
-from the source you are using, and install it on your Android TV device.
+Download `CorusStore-1.0.1-vanilla.apk` from the
+[v1.0.1 release](https://github.com/Codesick-Labs/corus-store/releases/tag/v1.0.1), allow
+installation from the source you are using, and install it on your Android TV device.
 
 For manual installation with `adb`:
 
 ```powershell
-adb install -r CorusStore-1.0-vanilla.apk
+adb install -r CorusStore-1.0.1-vanilla.apk
 ```
 
 The release asset is signed with the configured Codesick Labs key when release secrets are present.

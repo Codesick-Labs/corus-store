@@ -128,10 +128,11 @@ jobs:
           name: Corus Store ${{ env.RELEASE_TAG }} by Codesick Labs
           tag_name: ${{ env.RELEASE_TAG }}
           body: |
-            ## Corus Store ${{ env.RELEASE_TAG }} — first public release
+            ## Corus Store ${{ env.RELEASE_TAG }} — public release
 
             Corus Store is an independent, open-source Android TV storefront built and released by
-            Codesick Labs. This is the first stable public release.
+            Codesick Labs. The first stable public release was v1.0; this tag publishes the current
+            maintained build.
 
             ### Highlights
 
@@ -142,6 +143,7 @@ jobs:
             - Curated TV rows, native device-account sign-in, direct GitHub/F-Droid sources, and
               one-tap installs.
             - Local-only PINs, notification state, storage choices, and interests.
+            - v1.0.1: stock-GMS/GSF sign-in failures now show a precise explanation instead of a generic toast.
 
             ### Verify this download
 

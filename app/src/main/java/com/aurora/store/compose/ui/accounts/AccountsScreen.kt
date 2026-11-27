@@ -156,11 +156,18 @@ fun AccountsScreen(
             when (result) {
                 AccountsViewModel.AddResult.ADDED -> Unit
                 AccountsViewModel.AddResult.SIGNED_IN -> RestartUtil.restart(context)
-                AccountsViewModel.AddResult.FAILED -> Toast.makeText(
-                    context,
-                    context.getString(R.string.account_add_failed),
-                    Toast.LENGTH_SHORT
-                ).show()
+                is AccountsViewModel.AddResult.FAILED -> {
+                    val messageRes = when (result.reason) {
+                        AccountsViewModel.AddResult.FailureReason.UNREGISTERED_ON_API_CONSOLE ->
+                            R.string.account_add_failed_unregistered
+                        AccountsViewModel.AddResult.FailureReason.GENERIC -> R.string.account_add_failed
+                    }
+                    Toast.makeText(
+                        context,
+                        context.getString(messageRes),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
     }

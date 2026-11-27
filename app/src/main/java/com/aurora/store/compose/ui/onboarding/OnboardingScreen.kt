@@ -58,6 +58,7 @@ import com.aurora.store.data.model.AuthState
 import com.aurora.store.data.model.NetworkStatus
 import com.aurora.store.util.MicroGAuth
 import com.aurora.store.util.MicroGTokenTask
+import com.aurora.store.util.SignInError
 import com.aurora.store.viewmodel.auth.AuthViewModel
 import com.aurora.store.viewmodel.onboarding.OnboardingViewModel
 import kotlinx.coroutines.launch
@@ -104,9 +105,15 @@ fun OnboardingScreen(
                         token = token,
                         tokenType = AuthHelper.Token.AUTH
                     )
-                }.onFailure {
+                }.onFailure { error ->
                     authLoading = false
-                    authError = context.getString(R.string.setup_sign_in_failed)
+                    authError = context.getString(
+                        if (SignInError.isUnregisteredOnApiConsole(error)) {
+                            R.string.setup_sign_in_failed_unregistered
+                        } else {
+                            R.string.setup_sign_in_failed
+                        }
+                    )
                 }
             }
         )

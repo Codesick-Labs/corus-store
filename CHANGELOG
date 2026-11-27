@@ -1,5 +1,21 @@
 # Corus Store changelog
 
+## Unreleased
+
+- Added a persistent Corus Store AppDetails entry from the More sheet, with installed version,
+  artwork, description, and release notes even when no self-update is cached.
+- Onboarding Ready now shows the real TV model, installed Corus version/code, and Android device ID.
+- WebView sign-in reuses a valid saved session and preserves Google cookies, avoiding a second
+  token exchange when the user is already logged in.
+- Search suggestions are now compact chips with a 250 ms debounce, and the top-bar Search icon
+  submits the current query instead of highlighting Updates.
+- Search filters now work for Apps, Games, Free, and Gamepad supported across Play, F-Droid, and
+  GitHub results.
+- Hardware Enter, remote centre, and the search icon all submit the focused query; blank submits
+  stay on discovery and editing results no longer jumps back.
+- Search results are TV-filtered, query-aware recommendations replace unrelated cards, and recent
+  apps are recorded only when opened.
+
 ## v1.0.3 (80)
 
 - Added an on-device recommendation engine driven by recent searches, installed apps, downloads,

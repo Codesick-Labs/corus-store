@@ -13,6 +13,7 @@ import android.webkit.WebViewClient
 import android.widget.TextView
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,6 +70,16 @@ fun GoogleSignInScreen(
     val context = LocalContext.current
     var loading by remember { mutableStateOf(true) }
     var exchangeStarted by remember { mutableStateOf(false) }
+    var checkingSavedSession by remember { mutableStateOf(makeDefault) }
+    var navigationHandled by remember { mutableStateOf(false) }
+
+    fun finish() {
+        if (!navigationHandled) {
+            navigationHandled = true
+            loading = false
+            onNavigateBack()
+        }
+    }
 
     LaunchedEffect(Unit) {
         AuroraApp.events.authEvent.collect { event ->
@@ -81,9 +92,36 @@ fun GoogleSignInScreen(
                         Toast.LENGTH_LONG
                     ).show()
                 }
-                onNavigateBack()
+                finish()
             }
         }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.accountAdded.collect { success ->
+            loading = false
+            if (!success) {
+                Toast.makeText(
+                    context,
+                    R.string.web_sign_in_failed,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            finish()
+        }
+    }
+
+    // An onboarding retry with a valid saved session must not load Google's page or mint a
+    // token again. Keep the WebView hidden until this check completes.
+    LaunchedEffect(Unit) {
+        if (makeDefault) {
+            val reusedEmail = viewModel.reuseDefaultGoogleSessionIfValid()
+            if (!reusedEmail.isNullOrBlank()) {
+                AuroraApp.events.send(AuthEvent.GoogleLogin(true, reusedEmail, ""))
+                return@LaunchedEffect
+            }
+        }
+        checkingSavedSession = false
     }
 
     Column(
@@ -91,7 +129,7 @@ fun GoogleSignInScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-        if (loading) {
+        if (loading || checkingSavedSession) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
 
@@ -113,15 +151,18 @@ fun GoogleSignInScreen(
             CorusPillButton(
                 text = stringResource(R.string.action_cancel),
                 primary = false,
-                onClick = onNavigateBack
+                onClick = ::finish
             )
         }
 
-        AndroidView(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            factory = { ctx ->
+        if (checkingSavedSession) {
+            Box(modifier = Modifier.fillMaxWidth().weight(1f))
+        } else {
+            AndroidView(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                factory = { ctx ->
                 val webView = try {
                     WebView(ctx)
                 } catch (exception: Exception) {
@@ -130,7 +171,9 @@ fun GoogleSignInScreen(
                     }
                 }
 
-                CookieManager.getInstance().removeAllCookies(null)
+                // Preserve an existing Google web session. Clearing cookies forced a full
+                // sign-in on every WebView fallback and made the page slow on TV hardware.
+                CookieManager.getInstance().setAcceptCookie(true)
                 CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
 
                 webView.webViewClient = object : WebViewClient() {
@@ -170,7 +213,8 @@ fun GoogleSignInScreen(
 
                 webView.loadUrl(EMBEDDED_SETUP_URL)
                 webView
-            }
-        )
+                },
+            )
+        }
     }
 }

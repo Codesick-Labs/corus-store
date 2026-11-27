@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
@@ -120,6 +121,29 @@ class AuthViewModel @Inject constructor(
      */
     fun exchangeWebToken(email: String, oauthToken: String, makeDefault: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
+            // A logged-in user must not be sent through AC2DM again just because the WebView
+            // page finished. This also covers the "add existing account" path, where the saved
+            // account is not the current default but already has a usable session.
+            val alreadySaved = if (
+                makeDefault &&
+                email.equals(AccountProvider.getLoginEmail(context), ignoreCase = true) &&
+                hasRecentAuthValidation()
+            ) {
+                true
+            } else {
+                runCatching { authProvider.isSavedGoogleSessionValid(email) }.getOrDefault(false)
+            }
+            if (alreadySaved) {
+                if (makeDefault) {
+                    recordAuthValidation()
+                    _authState.value = AuthState.Valid
+                    AuroraApp.events.send(AuthEvent.GoogleLogin(true, email, ""))
+                } else {
+                    _accountAdded.emit(true)
+                }
+                return@launch
+            }
+
             runCatching {
                 val response = ac2dmTask.getAC2DMResponse(email, oauthToken)
                 val aasToken = response["Token"]?.takeIf { it.isNotBlank() }
@@ -131,6 +155,7 @@ class AuthViewModel @Inject constructor(
 
                 if (makeDefault) {
                     verifyAndSaveAuth(authData, AccountType.GOOGLE)
+                    recordAuthValidation()
                 } else {
                     authProvider.persistAccount(
                         authData = authData,
@@ -142,10 +167,18 @@ class AuthViewModel @Inject constructor(
                 }
                 aasToken
             }.onSuccess { token ->
-                AuroraApp.events.send(AuthEvent.GoogleLogin(true, email, token))
+                if (makeDefault) {
+                    AuroraApp.events.send(AuthEvent.GoogleLogin(true, email, token))
+                } else {
+                    _accountAdded.emit(true)
+                }
             }.onFailure { exception ->
                 Log.e(TAG, "Failed to exchange WebView sign-in token", exception)
-                AuroraApp.events.send(AuthEvent.GoogleLogin(false, email, ""))
+                if (makeDefault) {
+                    AuroraApp.events.send(AuthEvent.GoogleLogin(false, email, ""))
+                } else {
+                    _accountAdded.emit(false)
+                }
             }
         }
     }
@@ -171,6 +204,29 @@ class AuthViewModel @Inject constructor(
     }
 
     fun retry() = updateAuthState()
+
+    /**
+     * Reuses an already valid default Google session instead of opening the WebView flow.
+     * The recent-validation shortcut avoids even a Play round-trip on a warm launch.
+     * Returns the reused e-mail, or null when a fresh sign-in is genuinely required.
+     */
+    suspend fun reuseDefaultGoogleSessionIfValid(): String? = withContext(Dispatchers.IO) {
+        if (AccountProvider.getAccountType(context) != AccountType.GOOGLE) {
+            return@withContext null
+        }
+        val email = AccountProvider.getLoginEmail(context)?.takeIf { it.isNotBlank() }
+            ?: return@withContext null
+        val valid = if (hasRecentAuthValidation()) {
+            true
+        } else {
+            runCatching { authProvider.isSavedAuthDataValid() }.getOrDefault(false)
+        }
+        if (!valid) return@withContext null
+
+        recordAuthValidation()
+        _authState.value = AuthState.Valid
+        email
+    }
 
     /**
      * Rebuilds the saved session without showing a verification screen. The user

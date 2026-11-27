@@ -8,9 +8,17 @@
 
 package com.aurora.store.compose.ui.search
 
+import android.content.Context
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.TypedValue
+import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,14 +31,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,15 +49,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.tooling.preview.PreviewWrapper
@@ -68,6 +80,7 @@ import com.aurora.store.R
 import com.aurora.store.compose.composable.ContainedLoadingIndicator
 import com.aurora.store.compose.composable.CorusAppCard
 import com.aurora.store.compose.composable.CorusCategoryTile
+import com.aurora.store.compose.composable.CorusFilterChip
 import com.aurora.store.compose.composable.CorusFilterRow
 import com.aurora.store.compose.composable.CorusIconAction
 import com.aurora.store.compose.composable.CorusMainTopBar
@@ -75,7 +88,6 @@ import com.aurora.store.compose.composable.CorusSearchResultCard
 import com.aurora.store.compose.composable.CorusTv
 import com.aurora.store.compose.composable.CorusTvCatalog
 import com.aurora.store.compose.composable.Placeholder
-import com.aurora.store.compose.composable.SearchSuggestionListItem
 import com.aurora.store.compose.composable.corusFocusSurface
 import com.aurora.store.compose.composable.corusTvClickable
 import com.aurora.store.compose.navigation.Destination
@@ -96,8 +108,11 @@ import com.aurora.store.data.model.appSource
 import com.aurora.store.viewmodel.commons.MoreViewModel
 import com.aurora.store.viewmodel.search.SearchViewModel
 import kotlin.random.Random
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun SearchScreen(
@@ -170,6 +185,7 @@ fun SearchScreen(
 }
 
 @Composable
+@OptIn(FlowPreview::class)
 private fun ScreenContent(
     suggestions: List<SearchSuggestEntry> = emptyList(),
     results: LazyPagingItems<App> = emptyPagingItems(),
@@ -194,12 +210,20 @@ private fun ScreenContent(
     var selectedFilter by rememberSaveable { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
-        snapshotFlow { query }.collectLatest { value -> onFetchSuggestions(value) }
+        snapshotFlow { query }
+            .debounce(250L)
+            .distinctUntilChanged()
+            .collectLatest { value -> onFetchSuggestions(value) }
     }
 
     fun onRequestSearch(value: String) {
         val trimmed = value.trim()
         query = trimmed
+        if (trimmed.isBlank()) {
+            isSearching = false
+            onSearch("")
+            return
+        }
         onSearch(trimmed)
         isSearching = true
     }
@@ -209,7 +233,10 @@ private fun ScreenContent(
             selectedFilter = index
             onFilter(
                 when (index) {
+                    1 -> SearchFilter(onlyApps = true)
+                    2 -> SearchFilter(onlyGames = true)
                     3 -> SearchFilter(isFree = true)
+                    4 -> SearchFilter(gamepadSupported = true)
                     else -> SearchFilter()
                 }
             )
@@ -228,8 +255,8 @@ private fun ScreenContent(
                 stringResource(R.string.title_games),
                 stringResource(R.string.title_updates)
             ),
-            selectedTabIndex = 3,
-            onSearch = {},
+            selectedTabIndex = -1,
+            onSearch = { onRequestSearch(query) },
             onDownloads = { onNavigateTo(Destination.Downloads) },
             onLibrary = { onNavigateTo(Destination.Installed) },
             onNotifications = { onNavigateTo(Destination.Notifications) },
@@ -274,15 +301,12 @@ private fun ScreenContent(
         } else {
             SearchResultsContent(
                 query = query,
-                suggestions = emptyList(),
+                suggestions = suggestions,
                 results = results,
                 fdroidResults = fdroidResults,
                 githubResults = githubResults,
                 selectedFilter = selectedFilter,
-                onQueryChange = { value ->
-                    query = value
-                    isSearching = false
-                },
+                onQueryChange = { value -> query = value },
                 onRequestSearch = ::onRequestSearch,
                 onVoiceSearch = { showVoiceSearch = true },
                 onFilterSelected = onFilterSelected,
@@ -314,11 +338,38 @@ private fun SearchField(
     modifier: Modifier = Modifier
 ) {
     var fieldFocused by remember { mutableStateOf(false) }
+    var lastSubmitAt by remember { mutableStateOf(0L) }
     val fieldShape = RoundedCornerShape(CorusRadius.Full)
+    val submit by rememberUpdatedState(onRequestSearch)
+    val change by rememberUpdatedState(onQueryChange)
+    val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
+    val highlightColor = MaterialTheme.colorScheme.primary.toArgb()
+
+    fun submitOnce(value: String) {
+        val now = System.currentTimeMillis()
+        if (now - lastSubmitAt < 400L) return
+        lastSubmitAt = now
+        submit(value)
+    }
 
     Row(
         modifier = modifier
             .height(CorusSize.SearchCompactHeight)
+            .onPreviewKeyEvent { event ->
+                val native = event.nativeKeyEvent
+                val isSubmit = event.key == Key.DirectionCenter ||
+                    event.key == Key.Enter ||
+                    native.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                    native.keyCode == KeyEvent.KEYCODE_ENTER ||
+                    native.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                if (isSubmit && event.type == KeyEventType.KeyDown) {
+                    submitOnce(query)
+                    true
+                } else {
+                    false
+                }
+            }
             .corusFocusSurface(
                 focused = fieldFocused,
                 shape = fieldShape,
@@ -335,33 +386,82 @@ private fun SearchField(
             modifier = Modifier
                 .width(18.dp)
                 .corusTvClickable(enabled = query.isNotBlank(), onClick = {
-                    onRequestSearch(query)
+                    submitOnce(query)
                 })
         )
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
+        AndroidView(
             modifier = Modifier
                 .weight(1f)
                 .onFocusChanged { fieldFocused = it.isFocused },
-            textStyle = CorusType.BodyMd.copy(color = MaterialTheme.colorScheme.onSurface),
-            singleLine = true,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onRequestSearch(query) }),
-            decorationBox = { innerTextField ->
-                Box {
-                    if (query.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.corus_search_placeholder),
-                            style = CorusType.BodyMd,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+            factory = { context ->
+                EditText(context).apply {
+                    isSingleLine = true
+                    inputType = InputType.TYPE_CLASS_TEXT
+                    imeOptions = EditorInfo.IME_ACTION_SEARCH
+                    background = null
+                    hint = context.getString(R.string.corus_search_placeholder)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, CorusType.BodyMd.fontSize.value)
+                    addTextChangedListener(object : TextWatcher {
+                        override fun beforeTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            count: Int,
+                            after: Int
+                        ) = Unit
+
+                        override fun onTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            before: Int,
+                            count: Int
+                        ) = Unit
+
+                        override fun afterTextChanged(s: Editable?) {
+                            change(s?.toString().orEmpty())
+                        }
+                    })
+                    setOnEditorActionListener { _, actionId, event ->
+                        if (actionId == EditorInfo.IME_ACTION_SEARCH ||
+                            event?.keyCode == KeyEvent.KEYCODE_ENTER ||
+                            event?.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                        ) {
+                            submitOnce(text?.toString().orEmpty())
+                            true
+                        } else {
+                            false
+                        }
                     }
-                    innerTextField()
+                    setOnKeyListener { _, keyCode, event ->
+                        if (event.action == KeyEvent.ACTION_DOWN &&
+                            (keyCode == KeyEvent.KEYCODE_ENTER ||
+                                keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
+                        ) {
+                            submitOnce(text?.toString().orEmpty())
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    setOnFocusChangeListener { _, hasFocus ->
+                        fieldFocused = hasFocus
+                        if (hasFocus) {
+                            val inputMethodManager =
+                                context.getSystemService(Context.INPUT_METHOD_SERVICE) as?
+                                    InputMethodManager
+                            post {
+                                inputMethodManager?.hideSoftInputFromWindow(windowToken, 0)
+                            }
+                        }
+                    }
                 }
+            },
+            update = { editText ->
+                if (editText.text?.toString() != query) {
+                    editText.setText(query)
+                }
+                editText.setTextColor(textColor)
+                editText.setHintTextColor(hintColor)
+                editText.highlightColor = highlightColor
             }
         )
         CorusIconAction(
@@ -378,24 +478,19 @@ private fun SearchSuggestions(
     suggestions: List<SearchSuggestEntry>,
     query: String,
     onRequestSearch: (String) -> Unit,
-    onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (suggestions.isEmpty() || query.isBlank()) return
 
-    Column(
-        modifier = modifier
-            .background(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(CorusRadius.MD)
-            )
-            .padding(vertical = CorusSpace.GutterXS)
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
     ) {
-        suggestions.take(5).forEach { suggestion ->
-            SearchSuggestionListItem(
-                searchSuggestEntry = suggestion,
-                onClick = onRequestSearch,
-                onAction = { value -> onQueryChange(value.trim()) }
+        items(items = suggestions.take(5), key = { it.title.lowercase() }) { suggestion ->
+            CorusFilterChip(
+                label = suggestion.title,
+                selected = false,
+                onClick = { onRequestSearch(suggestion.title) }
             )
         }
     }
@@ -462,8 +557,7 @@ private fun SearchHeader(
         SearchSuggestions(
             suggestions = suggestions,
             query = query,
-            onRequestSearch = onRequestSearch,
-            onQueryChange = onQueryChange
+            onRequestSearch = onRequestSearch
         )
     }
 }
@@ -510,8 +604,12 @@ private fun SearchDiscoveryContent(
                 style = CorusType.HeadlineMd,
                 color = MaterialTheme.colorScheme.onSurface
             )
+            val categoryRows = (categories.size + 2) / 3
+            val categoryGridHeight = (
+                categoryRows * 132 + (categoryRows - 1).coerceAtLeast(0) * 16
+                ).dp
             LazyVerticalGrid(
-                modifier = Modifier.height(280.dp),
+                modifier = Modifier.height(categoryGridHeight),
                 columns = GridCells.Fixed(3),
                 userScrollEnabled = false,
                 horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
@@ -668,12 +766,26 @@ private fun SearchResultsContent(
                 message = stringResource(R.string.no_apps_available)
             )
 
-            else -> SearchResultGrid(
-                results = results,
-                fdroidResults = fdroidResults,
-                githubResults = githubResults,
-                onAppClick = onAppClick
-            )
+            else -> {
+                if (refreshState is LoadState.Loading) {
+                    ContainedLoadingIndicator()
+                }
+                if (refreshState is LoadState.Error) {
+                    Placeholder(
+                        modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
+                        painter = painterResource(R.drawable.ic_refresh),
+                        message = stringResource(R.string.error),
+                        actionLabel = stringResource(R.string.action_retry),
+                        onAction = { results.retry() }
+                    )
+                }
+                SearchResultGrid(
+                    results = results,
+                    fdroidResults = fdroidResults,
+                    githubResults = githubResults,
+                    onAppClick = onAppClick
+                )
+            }
         }
     }
 }
@@ -764,9 +876,8 @@ private fun ColumnScope.SearchResultGrid(
                     subtitle = app.developerName,
                     meta = buildString {
                         if (app.labeledRating.isNotBlank()) {
-                            append("★ ").append(app.labeledRating)
+                            append("★ ").append(app.labeledRating).append("  •  ")
                         }
-                        append("  •  ")
                         append(
                             stringResource(
                                 if (app.isFree) R.string.details_free else R.string.details_paid

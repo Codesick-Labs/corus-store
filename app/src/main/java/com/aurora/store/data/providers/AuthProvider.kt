@@ -110,6 +110,16 @@ class AuthProvider @Inject constructor(
     fun isSavedAuthDataValid(): Boolean = AuthHelper.using(httpClient).isValid(authData!!)
 
     /**
+     * Checks a specific saved Google account without touching the active default. Used by the
+     * WebView fallback so an already-saved account is not sent through AC2DM a second time.
+     */
+    suspend fun isSavedGoogleSessionValid(email: String): Boolean = withContext(Dispatchers.IO) {
+        val accountId = Account.idFor(AccountType.GOOGLE, email.trim().lowercase())
+        val savedAuthData = getAuthData(accountId) ?: return@withContext false
+        runCatching { AuthHelper.using(httpClient).isValid(savedAuthData) }.getOrDefault(false)
+    }
+
+    /**
      * Builds [AuthData] for login using personal Google account
      * @param email E-mail ID
      * @param token AAS or Auth token

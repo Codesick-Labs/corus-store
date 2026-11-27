@@ -28,6 +28,7 @@ import com.aurora.gplayapi.helpers.ReviewsHelper
 import com.aurora.gplayapi.helpers.web.WebDataSafetyHelper
 import com.aurora.gplayapi.network.IHttpClient
 import com.aurora.store.AuroraApp
+import com.aurora.store.BuildConfig
 import com.aurora.store.R
 import com.aurora.store.data.AccountRepository
 import com.aurora.store.data.ExodusRepository
@@ -101,6 +102,13 @@ class AppDetailsViewModel @Inject constructor(
     private val githubRepository: GitHubRepository,
     private val signalStore: CorusUserSignalStore
 ) : ViewModel() {
+
+    private companion object {
+        // Version-independent icon URL so Corus always has artwork even between releases.
+        const val SELF_ICON_URL =
+            "https://raw.githubusercontent.com/Codesick-Labs/corus-store/corus-main/" +
+                "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+    }
 
     private val _app = MutableStateFlow<App?>(null)
     val app = _app.asStateFlow()
@@ -231,21 +239,19 @@ class AppDetailsViewModel @Inject constructor(
         signalStore.recordPackages(listOf(packageName))
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                // Corus itself is not on Play and is not in the bundled GitHub catalog.
-                // Its details are synthesized from the cached self-update row so the
-                // update sheet's Details button has a real page with "What's new".
-                val selfUpdate = if (packageName == context.packageName) {
-                    updateDao.updates().first()
-                        .firstOrNull { it.packageName == context.packageName }
-                } else {
-                    null
-                }
-                if (selfUpdate != null) {
+                // Corus itself is not on Play and is deliberately not in the bundled GitHub
+                // catalog. Synthesize a persistent details entry from the installed package so
+                // it is always reachable, with a cached self-update only enriching "What's new".
+                if (packageName == context.packageName) {
+                    val selfUpdate = runCatching {
+                        updateDao.updates().first()
+                            .firstOrNull { it.packageName == context.packageName }
+                    }.getOrNull()
                     _source.value = AppSource.GITHUB
                     _isFDroidSource.value = false
                     _isGitHubSource.value = true
-                    _readmeHighlights.value = emptyList()
-                    _app.value = selfUpdate.toSelfDetailsApp(context)
+                    _readmeHighlights.value = listOf(context.getString(R.string.corus_self_summary))
+                    _app.value = buildSelfDetailsApp(selfUpdate)
                     seedStateFromDownload(packageName, AppSource.GITHUB)
                     return@launch
                 }
@@ -326,23 +332,43 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun Update.toSelfDetailsApp(context: Context): App = App(
-        packageName = packageName,
-        versionCode = versionCode,
-        versionName = versionName,
-        displayName = displayName.ifBlank { context.getString(R.string.app_name) },
-        developerName = developerName.ifBlank { "Codesick Labs" },
-        changes = changelog,
-        size = size,
-        updatedOn = updatedOn,
-        iconArtwork = Artwork(url = iconURL),
-        fileList = fileList.toMutableList(),
-        isFree = true,
-        isInstalled = true,
-        certificateSetList = CertUtil.getEncodedCertificateHashes(context, context.packageName)
-            .map { EncodedCertificateSet(certificateSet = it, sha256 = String()) }
-            .toMutableList()
-    )
+    /** Builds Corus's own store listing from the installed app, never from a remote catalog. */
+    private fun buildSelfDetailsApp(update: Update?): App {
+        val info = PackageUtil.getPackageInfo(context, context.packageName)
+        return App(
+            packageName = context.packageName,
+            versionCode = PackageInfoCompat.getLongVersionCode(info),
+            versionName = info.versionName?.takeIf { it.isNotBlank() }
+                ?: BuildConfig.VERSION_NAME,
+            displayName = context.getString(R.string.app_name),
+            shortDescription = context.getString(R.string.corus_self_summary),
+            description = context.getString(R.string.corus_self_description),
+            developerName = "Codesick Labs",
+            developerWebsite = "https://github.com/Codesick-Labs/corus-store",
+            changes = update?.changelog?.takeIf { it.isNotBlank() }
+                ?: context.getString(R.string.corus_self_changelog),
+            size = update?.size ?: 0L,
+            updatedOn = update?.updatedOn.orEmpty(),
+            iconArtwork = Artwork(
+                url = update?.iconURL?.takeIf { it.isNotBlank() } ?: SELF_ICON_URL
+            ),
+            coverArtwork = Artwork(url = SELF_ICON_URL),
+            screenshots = mutableListOf(),
+            // No downloadable file list: Corus details are informational and updates stay in
+            // the Updates tab's signed GitHub release flow.
+            fileList = mutableListOf(),
+            categoryName = "GitHub  •  Corus Store",
+            isFree = true,
+            containsAds = false,
+            offerType = 0,
+            targetSdk = 30,
+            inPlayStore = false,
+            isInstalled = true,
+            certificateSetList = CertUtil.getEncodedCertificateHashes(context, context.packageName)
+                .map { EncodedCertificateSet(certificateSet = it, sha256 = String()) }
+                .toMutableList()
+        )
+    }
 
     /**
      * Seeds the action state from an in-flight download. A COMPLETED record for an app that

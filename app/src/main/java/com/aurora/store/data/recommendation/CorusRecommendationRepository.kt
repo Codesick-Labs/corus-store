@@ -31,8 +31,10 @@ class CorusRecommendationRepository @Inject constructor(
     private val updateDao: UpdateDao,
     private val favouriteDao: FavouriteDao
 ) {
-    suspend fun rows(mode: CorusTvMode = CorusTvMode.APPS): CorusRecommendationRows =
-        withContext(Dispatchers.IO) {
+    suspend fun rows(
+        mode: CorusTvMode = CorusTvMode.APPS,
+        query: String = ""
+    ): CorusRecommendationRows = withContext(Dispatchers.IO) {
             val candidates = regionCatalog.candidates()
             if (candidates.isEmpty()) return@withContext CorusRecommendationRows()
             val byPackage = candidates.associateBy { it.packageName }
@@ -58,7 +60,9 @@ class CorusRecommendationRepository @Inject constructor(
                 limit = HOME_LIMIT
             ).mapNotNull { byPackage[it.packageName] }
 
-            val searchTerm = signals.queries.maxByOrNull { it.count }?.key.orEmpty()
+            val searchTerm = query.trim().ifBlank {
+                signals.queries.maxByOrNull { it.count }?.key.orEmpty()
+            }
             val searchedCandidates = if (searchTerm.isBlank()) {
                 emptyList()
             } else {

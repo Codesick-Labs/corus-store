@@ -19,5 +19,8 @@ data class SearchFilter(
     val isFree: Boolean = false,
     val noGMS: Boolean = false,
     val minRating: Float = 0F,
-    val minInstalls: Long = 0
+    val minInstalls: Long = 0,
+    val onlyApps: Boolean = false,
+    val onlyGames: Boolean = false,
+    val gamepadSupported: Boolean = false
 ) : Parcelable

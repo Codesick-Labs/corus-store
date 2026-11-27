@@ -266,7 +266,7 @@
     <string name="setup_ready_title" translatable="false">"You're all set, %1$s"</string>
     <string name="setup_ready_subtitle" translatable="false">"Your Corus library and TV preferences are ready."</string>
     <string name="setup_open_store" translatable="false">"Open Corus Store"</string>
-    <string name="setup_footer_device" translatable="false">"Android TV · Material 3 Setup"</string>
+    <string name="setup_footer_device" translatable="false">"%1$s · Corus Store %2$s (%3$d)"</string>
     <string name="setup_device_id" translatable="false">"Device ID: %1$s"</string>
     <string name="download_speed_bytes" translatable="false">%1$d B/s</string>
     <string name="download_speed_kb" translatable="false">%1$s KB/s</string>
@@ -1020,6 +1020,10 @@
     <!-- App details (Corus) -->
     <string name="corus_screenshots" translatable="false">"Screenshots"</string>
     <string name="corus_about_game" translatable="false">"About this game"</string>
+    <string name="corus_store_details" translatable="false">"Corus Store details"</string>
+    <string name="corus_self_summary" translatable="false">"The independent Android TV storefront running on this device."</string>
+    <string name="corus_self_description" translatable="false">"&lt;p&gt;Corus Store is an independent, open-source storefront for Android TV. It keeps a TV-first catalog, local install management, and on-device recommendations on the device itself.&lt;/p&gt;&lt;p&gt;Built by Codesick Labs. Catalog and installer backend derived from Aurora Store. No official Aurora or Google affiliation.&lt;/p&gt;"</string>
+    <string name="corus_self_changelog" translatable="false">"&lt;b&gt;v1.0.3&lt;/b&gt;&lt;br&gt;• On-device recommendations from local activity and regional charts.&lt;br&gt;• TV-safe ranked rows for Recommended, Because you searched, and Popular in your region.&lt;br&gt;• Personalization toggle and local signal clearing in Settings.&lt;br&gt;• Native microG sign-in remains first priority, with a WebView Google fallback for stock GMS TVs.&lt;br&gt;&lt;br&gt;&lt;b&gt;Earlier releases&lt;/b&gt;&lt;br&gt;• WebView Google sign-in fallback, guided permissions, and package-neutral TV catalog curation.&lt;br&gt;• Native Compose/Leanback TV interface with Home, Apps, Games, and Updates tabs."</string>
 
     <!-- Corus setup, purchase and voice demo copy -->
     <string name="corus_interest_4k_cinema" translatable="false">"4K Cinema"</string>
@@ -1027,7 +1031,6 @@
     <string name="corus_interest_music_hifi" translatable="false">"Music &amp; Hi-Fi"</string>
     <string name="corus_interest_coop_racing" translatable="false">"Co-op Racing"</string>
     <string name="corus_interest_ambient_relax" translatable="false">"Ambient &amp; Relax"</string>
-    <string name="corus_setup_device_id" translatable="false">"TV-4K-8821"</string>
     <string name="corus_setup_qr_code" translatable="false">"K7M-4RP"</string>
     <string name="corus_payment_method" translatable="false">"Visa •••• 4821"</string>
     <string name="corus_voice_transcript_demo" translatable="false">"Show me 4K racing games with controller support"</string>

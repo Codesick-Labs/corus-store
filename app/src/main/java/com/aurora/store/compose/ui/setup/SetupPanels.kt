@@ -394,7 +394,7 @@ fun SetupPermissionsPanel(
 
 /** Corus ready panel. The bottom navigation owns the Open Store action. */
 @Composable
-fun SetupReadyPanel(accountLabel: String) {
+fun SetupReadyPanel(accountLabel: String, deviceSummary: String, deviceId: String) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -460,15 +460,12 @@ fun SetupReadyPanel(accountLabel: String) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.setup_footer_device),
+                    text = deviceSummary,
                     style = CorusType.BodyMd,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = stringResource(
-                        R.string.setup_device_id,
-                        stringResource(R.string.corus_setup_device_id)
-                    ),
+                    text = stringResource(R.string.setup_device_id, deviceId),
                     style = CorusType.MonoMd,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

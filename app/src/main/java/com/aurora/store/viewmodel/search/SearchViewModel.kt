@@ -122,34 +122,47 @@ class SearchViewModel @Inject constructor(
     private var githubCandidates: List<GitHubApp> = emptyList()
     private val playPackageNames = ConcurrentHashMap.newKeySet<String>()
 
+    private fun isGameApp(app: App): Boolean =
+        app.categoryName.orEmpty().contains("game", ignoreCase = true) ||
+            app.tags.any { it.name.orEmpty().contains("game", ignoreCase = true) }
+
+    private fun matchesSearchFilter(app: App, filter: SearchFilter): Boolean = when {
+        filter.noAds && app.containsAds -> false
+        filter.isFree && !app.isFree -> false
+        filter.noGMS && app.requiresGMS() -> false
+        app.rating.average < filter.minRating -> false
+        app.installs < filter.minInstalls -> false
+        filter.onlyApps && isGameApp(app) -> false
+        filter.onlyGames && !isGameApp(app) -> false
+        filter.gamepadSupported && !CorusTvCatalogPolicy.hasControllerSupport(app) -> false
+        else -> true
+    }
+
     private fun publishFdroidResults() {
+        val filter = searchFilter.value
         _fdroidResults.value = fdroidCandidates
             .filterNot { it.packageName in playPackageNames }
             .map(FDroidAppMapper::toApp)
+            .filter { matchesSearchFilter(it, filter) }
     }
 
     private fun publishGithubResults() {
+        val filter = searchFilter.value
         val fdroidPackages = fdroidCandidates.map { it.packageName }.toSet()
         _githubResults.value = githubCandidates
             .filterNot { it.packageName in playPackageNames || it.packageName in fdroidPackages }
             .map(GitHubAppMapper::toApp)
+            .filter { matchesSearchFilter(it, filter) }
     }
 
     val apps = combine(searchFilter, _apps) { filter, pagingData ->
-        pagingData.filter { app ->
-            when {
-                filter.noAds && app.containsAds -> false
-                filter.isFree && !app.isFree -> false
-                filter.noGMS && app.requiresGMS() -> false
-                app.rating.average < filter.minRating -> false
-                app.installs < filter.minInstalls -> false
-                else -> true
-            }
-        }
+        pagingData.filter { app -> matchesSearchFilter(app, filter) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), PagingData.empty())
 
     fun filterResults(filter: SearchFilter) {
         searchFilter.value = filter
+        publishFdroidResults()
+        publishGithubResults()
     }
 
     fun recordRecentApp(app: App) {
@@ -330,16 +343,18 @@ class SearchViewModel @Inject constructor(
         signalStore.recordQuery(normalizedQuery)
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val ranked = recommendationRepository.rows(CorusTvMode.APPS)
-                    .let { it.recommended + it.searched + it.popular }
+                val ranked = recommendationRepository
+                    .rows(CorusTvMode.APPS, normalizedQuery)
+                    .searched
                     .distinctBy { it.packageName }
                     .take(RECOMMENDED_LIMIT)
                     .map(::toSearchApp)
-                if (ranked.isNotEmpty()) _recommendedApps.value = ranked
+                _recommendedApps.value = ranked
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                // Keep the existing discovery strip when rankings are unavailable.
+                // An empty strip is better than unrelated "because you searched" cards.
+                _recommendedApps.value = emptyList()
             }
         }
 
@@ -378,16 +393,15 @@ class SearchViewModel @Inject constructor(
                     val curatedApps = curatedPlayRepository.matching(normalizedQuery)
                     playPackageNames.addAll(curatedApps.map { it.packageName })
                     val foundApps = (curatedApps + playApps).distinctBy { it.packageName }
-                    if (!normalizedQuery.startsWith("pub:")) {
+                    if (normalizedQuery.startsWith("pub:")) {
+                        foundApps
+                    } else {
                         val eligible = CorusTvCatalogPolicy.filterApps(
                             foundApps,
                             CorusTvMode.ANY
                         )
-                        recordRecentApps(
-                            (eligible.ifEmpty { foundApps }).take(RECENT_LIMIT)
-                        )
+                        eligible.ifEmpty { foundApps }
                     }
-                    foundApps
                 }
 
                 else -> {

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -28,6 +29,7 @@ import com.aurora.store.compose.composable.CorusAccountIdentity
 import com.aurora.store.compose.composable.CorusPillButton
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.theme.CorusSize
+import com.aurora.store.data.model.AppSource
 import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.theme.CorusType
 import com.aurora.store.compose.ui.sheets.CorusOverlayActionRow
@@ -50,6 +52,7 @@ fun MoreSheet(
     onNavigateTo: (Destination) -> Unit = {},
     viewModel: MoreViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
     val account by viewModel.accountPresentation.collectAsStateWithLifecycle()
     val name = if (account.isAnonymous) {
         stringResource(R.string.account_anonymous)
@@ -81,6 +84,11 @@ fun MoreSheet(
         },
         MoreItem(R.string.corus_navigation_map, R.drawable.ic_map_marker) {
             onNavigateTo(Destination.NavigationMap)
+        },
+        MoreItem(R.string.corus_store_details, R.drawable.ic_apps) {
+            onNavigateTo(
+                Destination.AppDetails(context.packageName, AppSource.GITHUB)
+            )
         },
         MoreItem(R.string.title_about, R.drawable.ic_menu_about) {
             onNavigateTo(Destination.About)

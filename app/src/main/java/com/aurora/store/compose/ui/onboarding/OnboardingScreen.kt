@@ -9,6 +9,8 @@ package com.aurora.store.compose.ui.onboarding
 import android.accounts.AccountManager
 import android.app.Activity
 import android.content.Context
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -43,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurora.gplayapi.helpers.AuthHelper
 import com.aurora.store.AuroraApp
+import com.aurora.store.BuildConfig
 import com.aurora.store.R
 import com.aurora.store.compose.composable.CorusBrandLockup
 import com.aurora.store.compose.composable.CorusPillButton
@@ -82,6 +85,20 @@ private fun currentAccountLabel(context: Context): String {
         else -> context.getString(R.string.account_anonymous)
     }
 }
+
+/** The Ready step reflects this TV, not a design-time placeholder. */
+private fun currentDeviceSummary(context: Context): String = context.getString(
+    R.string.setup_footer_device,
+    Build.MODEL,
+    BuildConfig.VERSION_NAME,
+    BuildConfig.VERSION_CODE
+)
+
+/** Android ID is the stable per-device identifier available to a normal TV app on Android 11. */
+private fun currentDeviceId(context: Context): String =
+    runCatching {
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+    }.getOrNull().orEmpty().ifBlank { context.getString(R.string.status_unavailable) }
 
 @Composable
 fun OnboardingScreen(
@@ -228,6 +245,8 @@ fun OnboardingScreen(
     ScreenContent(
         authState = authState,
         accountLabel = accountLabel,
+        deviceSummary = currentDeviceSummary(context),
+        deviceId = currentDeviceId(context),
         statusMessage = status.first,
         statusIsError = status.second,
         canSignIn = isOnline && nativeProviderInstalled && nativeSignInEnabled && !authLoading,
@@ -261,6 +280,8 @@ fun OnboardingScreen(
 private fun ScreenContent(
     authState: AuthState,
     accountLabel: String,
+    deviceSummary: String,
+    deviceId: String,
     statusMessage: String,
     statusIsError: Boolean,
     canSignIn: Boolean,
@@ -365,7 +386,11 @@ private fun ScreenContent(
                         onPermissionCallback = onPermissionRefresh
                     )
 
-                    SetupStep.READY -> SetupReadyPanel(accountLabel = accountLabel)
+                    SetupStep.READY -> SetupReadyPanel(
+                        accountLabel = accountLabel,
+                        deviceSummary = deviceSummary,
+                        deviceId = deviceId
+                    )
                 }
             }
         }
@@ -431,6 +456,8 @@ private fun OnboardingScreenPreview() {
     ScreenContent(
         authState = AuthState.Unavailable,
         accountLabel = stringResource(R.string.account_anonymous),
+        deviceSummary = "JHSC200 · Corus Store 1.0.3 (80)",
+        deviceId = "preview-device-id",
         statusMessage = stringResource(R.string.setup_device_sign_in_hint),
         statusIsError = false,
         canSignIn = true,

@@ -78,8 +78,7 @@ fun VoiceSearchOverlay(initialQuery: String, onDismiss: () -> Unit, onSearch: (S
 
     val suggestions = listOf(
         stringResource(R.string.voice_suggestion_free_coop),
-        stringResource(R.string.voice_suggestion_4k_streaming),
-        stringResource(R.string.corus_search_placeholder)
+        stringResource(R.string.voice_suggestion_4k_streaming)
     )
 
     val recognizerLauncher = rememberLauncherForActivityResult(

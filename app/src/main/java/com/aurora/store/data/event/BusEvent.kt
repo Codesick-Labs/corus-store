@@ -30,6 +30,7 @@ sealed class BusEvent : Event() {
 
 sealed class AuthEvent : Event() {
     data class SessionExpired(val packageName: String? = null) : AuthEvent()
+    data class GoogleLogin(val success: Boolean, val email: String, val token: String) : AuthEvent()
 }
 
 open class InstallerEvent(open val packageName: String) : Event() {

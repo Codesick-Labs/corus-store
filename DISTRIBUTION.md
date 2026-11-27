@@ -15,7 +15,7 @@
 | Canonical source | `https://github.com/Codesick-Labs/corus-store` (suggested final repo name) |
 | License | GPL-3.0-or-later |
 | Application ID | `com.corus.store` |
-| Version in this tree | `1.0.1` (78) |
+| Version in this tree | `1.0.2` (79) |
 
 ## Fork or whole new app?
 
@@ -110,7 +110,7 @@ Before the first public release:
 - [ ] Verify the signing certificate fingerprint and archive it in release notes.
 - [ ] Run CI and a final `assembleVanillaRelease`.
 - [ ] Commit the release state.
-- [ ] Tag `v1.0.1` when `versionName` matches.
+- [ ] Tag `v1.0.2` when `versionName` matches.
 - [ ] Push branch and tag.
 - [ ] Let `.github/workflows/release.yml` publish the signed APK, checksums, update feed, changelog, license notice, and third-party license register.
 - [ ] Confirm the release tag exposes the exact source used for the APK.

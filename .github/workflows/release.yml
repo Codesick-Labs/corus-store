@@ -103,6 +103,21 @@ jobs:
           SHA=$(sha256sum "$RELEASE_ASSET" | cut -d ' ' -f 1)
           VERSION_CODE=$(grep -o 'versionCode = [0-9]*' app/build.gradle.kts | grep -o '[0-9]*' | head -n 1)
           URL="https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/$RELEASE_ASSET"
+          ICON_URL="https://raw.githubusercontent.com/${{ github.repository }}/$RELEASE_TAG/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+          CHANGELOG_JSON=$(python3 - "$APP_VERSION" <<'PY'
+          import json
+          import pathlib
+          import re
+          import sys
+
+          version = re.escape(sys.argv[1])
+          text = pathlib.Path("CHANGELOG").read_text(encoding="utf-8")
+          match = re.search(rf"^## v{version}\b(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+          body = match.group(1).strip() if match else "See CHANGELOG for this Corus Store release."
+          body = re.sub(r"\s+", " ", body)
+          print(json.dumps(body))
+          PY
+          )
           cat > updates.json <<EOF
           {
             "feed_schema": "corus-update-1",
@@ -110,10 +125,10 @@ jobs:
             "version_code": "$VERSION_CODE",
             "download_url": "$URL",
             "release_page": "https://github.com/${{ github.repository }}/releases/tag/$RELEASE_TAG",
-            "icon_url": "",
+            "icon_url": "$ICON_URL",
             "sha1": "",
             "sha256": "$SHA",
-            "changelog": "See CHANGELOG for this Corus Store release.",
+            "changelog": $CHANGELOG_JSON,
             "size": "$(stat -c %s "$RELEASE_ASSET")",
             "last_commit": "${{ github.sha }}",
             "updated_on": "$(date -u +'%d %b %Y')",
@@ -131,8 +146,8 @@ jobs:
             ## Corus Store ${{ env.RELEASE_TAG }} — public release
 
             Corus Store is an independent, open-source Android TV storefront built and released by
-            Codesick Labs. The first stable public release was v1.0; this tag publishes the current
-            maintained build.
+            Codesick Labs. The first stable public release was v1.0; the current maintained build is
+            v1.0.2.
 
             ### Highlights
 
@@ -140,10 +155,12 @@ jobs:
             - Cold Leanback launch lands on Home; legacy tab preferences map to Apps, Games, Updates.
             - Corus-only blue/white/black/grey visual system, transparent logo, 2dp focus ring, and
               1.05 focused scale.
-            - Curated TV rows, native device-account sign-in, direct GitHub/F-Droid sources, and
-              one-tap installs.
+            - Package-neutral TV-filtered rows, native device-account sign-in, direct GitHub/F-Droid
+              sources, and one-tap installs.
             - Local-only PINs, notification state, storage choices, and interests.
-            - v1.0.1: stock-GMS/GSF sign-in failures now show a precise explanation instead of a generic toast.
+            - v1.0.2: microG remains first-priority native sign-in; stock GMS/GSF uses a WebView Google sign-in fallback.
+            - v1.0.2: guided Permissions onboarding and Corus self-update details with icon, changelog, and AppDetails.
+            - v1.0.2: hardcoded PVR Live curation removed; the recommendation engine plan is attached as RECOMMENDATIONS.md.
 
             ### Verify this download
 
@@ -171,4 +188,5 @@ jobs:
             DISTRIBUTION.md
             DISCLAIMER.md
             POLICY.md
+            RECOMMENDATIONS.md
           generate_release_notes: false

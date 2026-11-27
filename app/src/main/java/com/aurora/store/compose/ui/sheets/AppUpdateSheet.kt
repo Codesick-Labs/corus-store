@@ -38,14 +38,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.aurora.extensions.openInfo
 import com.aurora.extensions.toast
 import com.aurora.store.AuroraApp
 import com.aurora.store.R
 import com.aurora.store.compose.composable.CorusPillButton
+import com.aurora.store.compose.composable.app.AnimatedAppIcon
 import com.aurora.store.compose.composable.corusFocusSurface
 import com.aurora.store.compose.composable.corusTvClickable
 import com.aurora.store.compose.navigation.Destination
@@ -182,16 +180,10 @@ private fun AppHeader(update: Update, onShowDetails: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
     ) {
-        AsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(update.iconURL)
-                .crossfade(true)
-                .build(),
-            contentDescription = null,
-            modifier = Modifier
-                .requiredSize(64.dp)
-                .clip(RoundedCornerShape(CorusRadius.MD))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+        AnimatedAppIcon(
+            modifier = Modifier.requiredSize(64.dp),
+            iconUrl = update.iconURL,
+            fallbackText = update.displayName
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(

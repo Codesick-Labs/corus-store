@@ -12,9 +12,10 @@ import android.content.Intent
 /**
  * Single source of truth for native device-account sign-in availability.
  *
- * microG is preferred when present. When it is absent, the same AccountManager path falls back
- * to stock GMS or GSF. There is no browser/WebView account flow; when none of these providers
- * are usable the UI shows a clear setup message instead.
+ * microG is always the first priority. When it is absent, stock GMS or GSF is still attempted
+ * through AccountManager, but Google rejects Corus for the Play token scope. Those devices use
+ * the WebView Google sign-in fallback instead of a package/certificate spoof. Guest mode remains
+ * available when no sign-in provider is wanted.
  */
 object MicroGAuth {
 

@@ -1,10 +1,10 @@
 /*
  * Corus Store Android TV curated Play catalog.
  *
- * Play's search and chart endpoints are device-profile scoped, but a valid TV app can still be
- * absent from every returned cluster. This repository resolves a small Corus-controlled
- * allowlist through the Play app-details endpoint so those listings stay Play-sourced and can be
- * shared by Home, Apps and Search without introducing another catalog source.
+ * This repository is intentionally package-neutral. Corus does not permanently highlight any
+ * publisher or app; TV eligibility comes from CorusTvCatalogPolicy and ordering comes from the
+ * device-profile-scoped Play charts. The hooks below remain for a future on-device ranking layer
+ * described in RECOMMENDATIONS.md, but no app is hardcoded here.
  */
 
 package com.aurora.store.data.tv
@@ -38,6 +38,10 @@ class CorusCuratedPlayRepository @Inject constructor(
     private var lastAttemptMs = 0L
 
     suspend fun load() {
+        if (CURATED_ENTRIES.isEmpty()) {
+            _apps.value = emptyList()
+            return
+        }
         if (_apps.value.isNotEmpty()) return
         loadMutex.withLock {
             if (_apps.value.isNotEmpty()) return
@@ -81,11 +85,9 @@ class CorusCuratedPlayRepository @Inject constructor(
     companion object {
         private const val RETRY_INTERVAL_MS = 10 * 60 * 1000L
 
-        private val CURATED_ENTRIES = listOf(
-            Entry(
-                packageName = "se.hedekonsult.pvrlive",
-                aliases = listOf("pvr live", "pvr", "iptv", "live tv")
-            )
-        )
+        // Package-specific curation was removed. Keep this list empty so no app is pinned
+        // to the first card in Home, Apps, or Search. A future ranking layer will populate
+        // candidates dynamically instead of hardcoding a package here.
+        private val CURATED_ENTRIES: List<Entry> = emptyList()
     }
 }

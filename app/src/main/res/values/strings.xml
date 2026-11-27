@@ -225,6 +225,7 @@
     <!-- Corus UI copy: first-time setup -->
     <string name="setup_step_sign_in" translatable="false">"Sign in"</string>
     <string name="setup_step_interests" translatable="false">"Interests"</string>
+    <string name="setup_step_permissions" translatable="false">"Permissions"</string>
     <string name="setup_step_ready" translatable="false">"Ready"</string>
     <string name="setup_sign_in_title" translatable="false">"Sign in to Corus on your TV"</string>
     <string name="setup_sign_in_subtitle" translatable="false">"Sync your installed apps, cloud game saves, and family preferences across your Living Room TV."</string>
@@ -233,10 +234,19 @@
     <string name="setup_device_sign_in_body" translatable="false">"Use the account already added to this device. No password is entered in Corus Store."</string>
     <string name="setup_device_sign_in_hint" translatable="false">"Choose an account on this TV to sync your library and preferences."</string>
     <string name="setup_sign_in_microg" translatable="false">"Sign in with device account"</string>
+    <string name="setup_sign_in_web" translatable="false">"Sign in with Google (web)"</string>
+    <string name="setup_sign_in_success" translatable="false">"Signed in as %1$s. Continue to finish setup."</string>
+    <string name="setup_anonymous_ready" translatable="false">"Guest session ready. Continue to finish setup."</string>
+    <string name="web_sign_in_title" translatable="false">"Google sign-in"</string>
+    <string name="web_sign_in_failed" translatable="false">"Web sign-in failed. Try again or continue as guest."</string>
+    <string name="web_sign_in_unavailable" translatable="false">"WebView is unavailable on this device. Use device account sign-in or guest mode."</string>
     <string name="setup_anonymous" translatable="false">"Continue anonymously"</string>
     <string name="setup_sign_in_failed" translatable="false">"Sign-in failed. Try again or continue as guest."</string>
     <string name="setup_sign_in_failed_unregistered" translatable="false">"Stock Google sign-in was rejected: Corus is not registered for this token. Install microG or continue as guest."</string>
     <string name="setup_anonymous_failed" translatable="false">"Anonymous session failed. Try again or skip for now."</string>
+    <string name="setup_permissions_title" translatable="false">"Allow Corus to install apps"</string>
+    <string name="setup_permissions_subtitle" translatable="false">"Grant installer access here; otherwise installs and updates will be blocked on this TV."</string>
+    <string name="setup_permissions_install_required" translatable="false">"Installer permission is still off. Open the system setting and allow Corus Store before continuing."</string>
     <string name="setup_interests_title" translatable="false">"What do you enjoy on TV?"</string>
     <string name="setup_interests_subtitle" translatable="false">"Pick a few categories to personalize your Home feed."</string>
     <string name="setup_interest_puzzle_trivia" translatable="false">"Puzzle &amp; Trivia"</string>
@@ -290,6 +300,7 @@
     <string name="account_add">Add account</string>
     <string name="account_add_device">Device accounts</string>
     <string name="account_add_google">Sign in with account</string>
+    <string name="account_add_web">Sign in with Google (web)</string>
     <string name="account_native_missing_label">Sign in unavailable</string>
     <string name="account_native_missing_status">Device sign-in needs microG, stock GMS, or GSF services installed and set up on this STB.</string>
     <string name="account_native_disabled_status">Device sign-in is off. Enable it in sign-in settings.</string>

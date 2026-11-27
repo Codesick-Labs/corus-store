@@ -36,9 +36,12 @@ import com.aurora.store.R
 import com.aurora.store.compose.composable.CorusFilterChip
 import com.aurora.store.compose.composable.CorusPillButton
 import com.aurora.store.compose.composable.CorusTextAction
+import com.aurora.store.compose.composable.PermissionList
 import com.aurora.store.compose.theme.CorusRadius
 import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.theme.CorusType
+import com.aurora.store.data.model.Permission
+import com.aurora.store.data.model.PermissionType
 
 private val PillShape = RoundedCornerShape(CorusRadius.Full)
 private val CardShape = RoundedCornerShape(CorusRadius.LG)
@@ -68,6 +71,7 @@ fun SetupProgressPills(currentStep: Int, modifier: Modifier = Modifier) {
     val labels = listOf(
         R.string.setup_step_sign_in,
         R.string.setup_step_interests,
+        R.string.setup_step_permissions,
         R.string.setup_step_ready
     )
     val active = currentStep.coerceIn(labels.indices)
@@ -106,18 +110,21 @@ fun SetupProgressPills(currentStep: Int, modifier: Modifier = Modifier) {
 }
 
 /**
- * Native sign-in panel. Accounts come from the system AccountManager provided by
- * microG, stock GMS or GSF; there is deliberately no QR code or password field in the storefront.
+ * Sign-in panel. Native device accounts come from the system AccountManager, with microG as the
+ * first priority. Devices without microG can use the WebView Google sign-in fallback; there is no
+ * QR code or password field in the storefront chrome.
  */
 @Composable
 fun SetupSignInPanel(
     statusMessage: String,
     statusIsError: Boolean,
     canSignIn: Boolean,
+    canWebSignIn: Boolean,
     canAnonymous: Boolean,
     showSettingsAction: Boolean,
     loading: Boolean,
     onSignIn: () -> Unit,
+    onWebSignIn: () -> Unit,
     onAnonymous: () -> Unit,
     onGuest: () -> Unit,
     onOpenSettings: () -> Unit
@@ -246,6 +253,15 @@ fun SetupSignInPanel(
                             enabled = canSignIn && !loading,
                             onClick = onSignIn
                         )
+                        if (canWebSignIn) {
+                            CorusPillButton(
+                                text = stringResource(R.string.setup_sign_in_web),
+                                modifier = Modifier.fillMaxWidth(),
+                                primary = false,
+                                enabled = !loading,
+                                onClick = onWebSignIn
+                            )
+                        }
                         CorusPillButton(
                             text = stringResource(R.string.setup_anonymous),
                             modifier = Modifier.fillMaxWidth(),
@@ -329,6 +345,50 @@ fun SetupInterestsPanel(selected: Set<Int>, onToggle: (Int) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Permission step. JIO STB and other custom TV firmwares often deny installer access at first
+ * run even though the manifest declares it, so the user must explicitly allow Corus here.
+ */
+@Composable
+fun SetupPermissionsPanel(
+    permissions: List<Permission>,
+    installPermissionGranted: Boolean,
+    onPermissionCallback: (PermissionType) -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterXS)) {
+            Text(
+                text = stringResource(R.string.setup_permissions_title),
+                style = CorusType.DisplayLg,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = stringResource(R.string.setup_permissions_subtitle),
+                style = CorusType.BodyLg,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (!installPermissionGranted) {
+                Text(
+                    text = stringResource(R.string.setup_permissions_install_required),
+                    style = CorusType.BodyMd,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+
+        PermissionList(
+            modifier = Modifier.weight(1f),
+            permissions = permissions,
+            onPermissionCallback = onPermissionCallback
+        )
     }
 }
 

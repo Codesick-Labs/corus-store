@@ -26,11 +26,14 @@ import androidx.lifecycle.viewModelScope
 import com.aurora.extensions.TAG
 import com.aurora.gplayapi.data.models.AuthData
 import com.aurora.gplayapi.helpers.AuthHelper
+import com.aurora.store.AuroraApp
 import com.aurora.store.R
+import com.aurora.store.data.event.AuthEvent
 import com.aurora.store.data.model.AccountType
 import com.aurora.store.data.model.AuthState
 import com.aurora.store.data.providers.AccountProvider
 import com.aurora.store.data.providers.AuthProvider
+import com.aurora.store.util.AC2DMTask
 import com.aurora.store.util.MicroGAuth
 import com.aurora.store.util.Preferences
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -48,7 +51,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     val authProvider: AuthProvider,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val ac2dmTask: AC2DMTask
 ) : ViewModel() {
 
     private companion object {
@@ -104,6 +108,45 @@ class AuthViewModel @Inject constructor(
             }.isSuccess
             authProvider.syncDefaultToPrefs()
             _accountAdded.emit(added)
+        }
+    }
+
+    /**
+     * Exchanges a WebView `oauth_token` for an AAS token and persists the session.
+     *
+     * This is the stock-GMS/GSF fallback: no AccountManager package/certificate override is used.
+     * microG devices keep using [buildGoogleAuthData] with an AUTH token through the native path.
+     * [makeDefault] keeps onboarding as the active session while account-sheet adds stay secondary.
+     */
+    fun exchangeWebToken(email: String, oauthToken: String, makeDefault: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                val response = ac2dmTask.getAC2DMResponse(email, oauthToken)
+                val aasToken = response["Token"]?.takeIf { it.isNotBlank() }
+                    ?: throw IllegalStateException("AC2DM response did not contain a Token")
+                val authData = authProvider
+                    .buildGoogleAuthData(email, aasToken, AuthHelper.Token.AAS)
+                    .getOrThrow()
+                require(authData.authToken.isNotBlank() && authData.deviceConfigToken.isNotBlank())
+
+                if (makeDefault) {
+                    verifyAndSaveAuth(authData, AccountType.GOOGLE)
+                } else {
+                    authProvider.persistAccount(
+                        authData = authData,
+                        accountType = AccountType.GOOGLE,
+                        authViaMicroG = false,
+                        makeDefault = false
+                    )
+                    authProvider.syncDefaultToPrefs()
+                }
+                aasToken
+            }.onSuccess { token ->
+                AuroraApp.events.send(AuthEvent.GoogleLogin(true, email, token))
+            }.onFailure { exception ->
+                Log.e(TAG, "Failed to exchange WebView sign-in token", exception)
+                AuroraApp.events.send(AuthEvent.GoogleLogin(false, email, ""))
+            }
         }
     }
 

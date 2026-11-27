@@ -52,6 +52,9 @@ sealed class Screen : NavKey, Parcelable {
     data object Accounts : Screen()
 
     @Serializable
+    data class GoogleSignIn(val makeDefault: Boolean = true) : Screen()
+
+    @Serializable
     data object About : Screen()
 
     @Serializable

@@ -107,6 +107,7 @@ fun AccountsScreen(
 
     val nativeProviderInstalled = MicroGAuth.isInstalled(context)
     val canNativeLogin = nativeProviderInstalled && MicroGAuth.isEnabled(context)
+    val showWebSignIn = !MicroGAuth.usesMicroG(context)
 
     val accountChooserLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -309,6 +310,21 @@ fun AccountsScreen(
                             }
                         )
                     }
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(vertical = CorusSpace.GutterXS)
+                    )
+                }
+
+                if (showWebSignIn) {
+                    AddOptionRow(
+                        iconRes = R.drawable.ic_account,
+                        label = stringResource(R.string.account_add_web),
+                        onClick = {
+                            showAddSheet = false
+                            onNavigateTo(Destination.GoogleSignIn(makeDefault = false))
+                        }
+                    )
                     HorizontalDivider(
                         color = MaterialTheme.colorScheme.outlineVariant,
                         modifier = Modifier.padding(vertical = CorusSpace.GutterXS)

@@ -15,6 +15,8 @@ import com.aurora.Constants
 import com.aurora.extensions.TAG
 import com.aurora.extensions.requiresGMS
 import com.aurora.gplayapi.data.models.App
+import com.aurora.gplayapi.data.models.Artwork
+import com.aurora.gplayapi.data.models.EncodedCertificateSet
 import com.aurora.gplayapi.data.models.Review
 import com.aurora.gplayapi.data.models.StreamBundle
 import com.aurora.gplayapi.data.models.StreamCluster
@@ -49,6 +51,8 @@ import com.aurora.store.data.room.favourite.FavouriteDao
 import com.aurora.store.data.room.review.LocalReview
 import com.aurora.store.data.room.review.LocalReview.Companion.toReview
 import com.aurora.store.data.room.review.ReviewDao
+import com.aurora.store.data.room.update.Update
+import com.aurora.store.data.room.update.UpdateDao
 import com.aurora.store.util.CertUtil
 import com.aurora.store.util.PackageUtil
 import com.aurora.store.util.Preferences
@@ -68,6 +72,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -86,6 +91,7 @@ class AppDetailsViewModel @Inject constructor(
     private val downloadHelper: DownloadHelper,
     private val favouriteDao: FavouriteDao,
     private val reviewDao: ReviewDao,
+    private val updateDao: UpdateDao,
     private val httpClient: IHttpClient,
     private val json: Json,
     private val accountRepository: AccountRepository,
@@ -222,6 +228,25 @@ class AppDetailsViewModel @Inject constructor(
         _source.value = source
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                // Corus itself is not on Play and is not in the bundled GitHub catalog.
+                // Its details are synthesized from the cached self-update row so the
+                // update sheet's Details button has a real page with "What's new".
+                val selfUpdate = if (packageName == context.packageName) {
+                    updateDao.updates().first()
+                        .firstOrNull { it.packageName == context.packageName }
+                } else {
+                    null
+                }
+                if (selfUpdate != null) {
+                    _source.value = AppSource.GITHUB
+                    _isFDroidSource.value = false
+                    _isGitHubSource.value = true
+                    _readmeHighlights.value = emptyList()
+                    _app.value = selfUpdate.toSelfDetailsApp(context)
+                    seedStateFromDownload(packageName, AppSource.GITHUB)
+                    return@launch
+                }
+
                 fdroidRepository.ensureLoaded()
                 githubRepository.ensureLoaded()
                 val fdroidEntry = fdroidRepository.get(packageName)
@@ -257,22 +282,7 @@ class AppDetailsViewModel @Inject constructor(
                     emptyList()
                 }
                 _app.value = entry
-                val existingDownload = downloadHelper.getDownload(packageName, resolvedSource)
-
-                // A COMPLETED record for an app that is no longer installed means the app was
-                // installed then removed while Aurora held a stale record.
-                // Remove it so the live download observer doesn't lock the UI in Installing state
-                // indefinitely.
-                if (existingDownload?.status == DownloadStatus.COMPLETED && !isInstalled) {
-                    downloadHelper.removeDownload(packageName, resolvedSource)
-                    _state.value = defaultAppState
-                } else {
-                    // Seed state from any in-flight download for this package so reopening
-                    // the screen doesn't briefly flash the default install action while the
-                    // download flow catches up.
-                    _state.value =
-                        existingDownload?.let { stateFromDownload(it) } ?: defaultAppState
-                }
+                seedStateFromDownload(packageName, resolvedSource)
             } catch (exception: GooglePlayException.AuthException) {
                 // The saved Play token has been rejected mid-session. Hand off to
                 // Splash to re-validate and rebuild auth, and ask it to bring the
@@ -309,6 +319,39 @@ class AppDetailsViewModel @Inject constructor(
             fetchSuggestions()
             fetchExodusPrivacyReport(packageName)
             if (app.value!!.requiresGMS()) fetchPlexusReport(packageName)
+        }
+    }
+
+    private fun Update.toSelfDetailsApp(context: Context): App = App(
+        packageName = packageName,
+        versionCode = versionCode,
+        versionName = versionName,
+        displayName = displayName.ifBlank { context.getString(R.string.app_name) },
+        developerName = developerName.ifBlank { "Codesick Labs" },
+        changes = changelog,
+        size = size,
+        updatedOn = updatedOn,
+        iconArtwork = Artwork(url = iconURL),
+        fileList = fileList.toMutableList(),
+        isFree = true,
+        isInstalled = true,
+        certificateSetList = CertUtil.getEncodedCertificateHashes(context, context.packageName)
+            .map { EncodedCertificateSet(certificateSet = it, sha256 = String()) }
+            .toMutableList()
+    )
+
+    /**
+     * Seeds the action state from an in-flight download. A COMPLETED record for an app that
+     * is no longer installed is stale and is removed so the UI cannot get stuck in
+     * Installing; otherwise a live download wins over the default action.
+     */
+    private suspend fun seedStateFromDownload(packageName: String, source: AppSource) {
+        val existingDownload = downloadHelper.getDownload(packageName, source)
+        if (existingDownload?.status == DownloadStatus.COMPLETED && !isInstalled) {
+            downloadHelper.removeDownload(packageName, source)
+            _state.value = defaultAppState
+        } else {
+            _state.value = existingDownload?.let { stateFromDownload(it) } ?: defaultAppState
         }
     }
 

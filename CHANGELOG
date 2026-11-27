@@ -1,5 +1,16 @@
 # Corus Store changelog
 
+## v1.0.2 (79)
+
+- Added a WebView Google sign-in fallback for stock GMS/GSF devices that cannot mint the Play AUTH token.
+- microG remains the first-priority native device-account sign-in path.
+- Verified Aurora-derived anonymous/guest sign-in remains available without a sign-in provider.
+- No package or signature spoofing in AccountManager; the precise stock-GMS/GSF error is unchanged.
+- Added a guided Permissions onboarding step so TV firmware that denies installer/storage access can grant it before entering the store.
+- Sign-in now continues through Interests, Permissions, and Ready instead of jumping straight to Home; the final step reads the active saved account instead of stale setup state.
+- Fixed the Corus self-update row: it now opens with an icon fallback and real release changelog, and Details opens a working GitHub-backed app details page with update actions.
+- Removed hardcoded PVR Live curation; Home, Apps, and Search now use package-neutral TV eligibility and Play chart data. The dynamic recommendation engine plan is documented in `RECOMMENDATIONS.md`.
+
 ## v1.0.1 (78)
 
 - Stock-GMS/GSF device-account sign-in failures now show a precise explanation instead of a generic toast.

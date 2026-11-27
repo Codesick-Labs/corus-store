@@ -181,9 +181,10 @@ fun UpdatesScreen(
                                 update = update,
                                 download = download,
                                 isChecking = update.packageName in checkingPackages,
-                                // Served from the Aurora OSS feed, not Play — there is
-                                // no app details page to open.
-                                onClick = {},
+                                // The self-update comes from the Corus release feed, but it
+                                // still opens the same overlay: changelog, release details,
+                                // and a GitHub-backed app details page.
+                                onClick = { onNavigateTo(Destination.AppUpdate(update)) },
                                 onUpdate = { onRequestUpdate(update) },
                                 onCancel = { onCancelUpdate(update.packageName, update.source) }
                             )

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" width="180" alt="Corus Store logo">
+  <img src="app/src/main/res/drawable-nodpi/corus_navbar_logo.png" width="420" alt="Corus Store logo">
 </div>
 
 # Corus Store
@@ -8,7 +8,7 @@ Released by [Codesick Labs](https://github.com/Codesick-Labs).
 
 **First public release: Corus Store 1.0** — version code `77`, tag `v1.0`.
 
-**Current patch: Corus Store 1.0.1** — version code `78`, tag `v1.0.1`.
+**Current patch: Corus Store 1.0.2** — version code `79`, tag `v1.0.2`.
 
 Corus Store is a native Android TV catalog client with a remote-first interface for the living room.
 It brings browsing, search, app details, updates, downloads, and one-tap installs into a clean
@@ -35,11 +35,33 @@ are used in Corus-owned chrome.
 - The native AccountManager attempt is unchanged; microG-backed TV sign-in and anonymous mode
   remain unaffected.
 
+### What's new in 1.0.2
+
+- microG remains the first-priority native sign-in path for device-account sign-in.
+- Stock GMS/GSF devices that cannot mint the Play token now get a WebView Google sign-in fallback
+  for signed-in Play access.
+- Aurora-derived anonymous sign-in remains available for guest access.
+- No package or signature spoofing is performed in AccountManager; the stock-GMS/GSF limitation
+  and its precise error message remain.
+- Onboarding now includes a guided Permissions step and no longer skips to Home after sign-in.
+- Corus self-updates now show an icon, real release notes, and a working AppDetails page.
+- Hardcoded PVR Live curation was removed; TV cards are now selected by eligibility and Play chart
+  data. The on-device recommendation engine plan is in `RECOMMENDATIONS.md`.
+
+## Sign-in requirements
+
+- Native device-account sign-in requires microG and is the preferred path.
+- On AOSP-based OSs and custom Android TV OS builds that do NOT include microG, signed-in Play
+  access requires the WebView Google sign-in fallback.
+- Stock Google Play services/GMS cannot mint the Play AUTH token for Corus because Corus is not
+  registered for that scope; the precise error remains.
+- Anonymous/guest mode needs no sign-in provider.
+
 ## Features
 
 - **TV-first navigation** — a focused remote-friendly layout with a predictable tab contract.
-- **Curated catalog** — a small review-controlled allowlist keeps genuine TV apps visible even when
-  generic chart endpoints omit them.
+- **TV-filtered catalog** — package-neutral eligibility keeps genuine TV apps visible without
+  pinning one publisher; dynamic ranking is planned in `RECOMMENDATIONS.md`.
 - **Direct sources** — bundled GitHub releases and an optional F-Droid source live inside `Apps`,
   `Games`, and `Search`; they never take over `Home`.
 - **Native account support** — sign in through device account services when available, with a clear
@@ -72,7 +94,7 @@ More screens: [Search](fastlane/metadata/android/en-US/images/tvScreenshots/05-s
 | Kotlin package | `com.aurora.store` |
 | Minimum SDK | 23 |
 | Target SDK | 30 |
-| Version | `1.0.1` (78) |
+| Version | `1.0.2` (79) |
 | Build variant | `vanilla` |
 | Debug application ID | `com.corus.store.debug` |
 
@@ -95,14 +117,14 @@ violations; new work is expected to add none.
 
 ## Install
 
-Download `CorusStore-1.0.1-vanilla.apk` from the
-[v1.0.1 release](https://github.com/Codesick-Labs/corus-store/releases/tag/v1.0.1), allow
+Download `CorusStore-1.0.2-vanilla.apk` from the
+[v1.0.2 release](https://github.com/Codesick-Labs/corus-store/releases/tag/v1.0.2), allow
 installation from the source you are using, and install it on your Android TV device.
 
 For manual installation with `adb`:
 
 ```powershell
-adb install -r CorusStore-1.0.1-vanilla.apk
+adb install -r CorusStore-1.0.2-vanilla.apk
 ```
 
 The release asset is signed with the configured Codesick Labs key when release secrets are present.
@@ -140,8 +162,8 @@ interface and Corus branding are original Corus work; the catalog, download, and
 is derived from Aurora Store, an open-source GPL project. All original copyright and license notices
 remain in `LICENSES/`, `REUSE.toml`, `NOTICE.md`, `THIRD_PARTY_LICENSES.md`, and source headers. Corus
 Store is not affiliated with or endorsed by Aurora OSS, Google, Google Play, any device maker, or any
-app publisher. See `DISTRIBUTION.md`, `POLICY.md`, and `DISCLAIMER.md` for release, privacy, and
-product terms.
+app publisher. See `DISTRIBUTION.md`, `POLICY.md`, `RECOMMENDATIONS.md`, and `DISCLAIMER.md` for
+release, privacy, recommendation, and product terms.
 
 ## License
 

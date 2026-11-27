@@ -46,12 +46,8 @@ object CorusTvCatalogPolicy {
     private val supportedPackageNames = ConcurrentHashMap.newKeySet<String>()
     private val eligibilityCache = ConcurrentHashMap<String, CachedEligibility>()
 
-    // Corus-curated Play listings with confirmed Android TV support. Their details response may
-    // omit the listing text that normally carries TV signals, so the allowlist is authoritative.
-    private val curatedPlayPackages = setOf(
-        "se.hedekonsult.pvrlive"
-    )
-
+    // No app package is permanently privileged. TV eligibility is decided from listing
+    // metadata and device compatibility signals; dynamic rankings are handled separately.
     private val mobileOnlyPermissions = setOf(
         "android.permission.SEND_SMS",
         "android.permission.RECEIVE_SMS",
@@ -100,16 +96,6 @@ object CorusTvCatalogPolicy {
     )
 
     fun evaluate(app: App, mode: CorusTvMode = CorusTvMode.ANY): CorusTvEligibility {
-        // Curated Play listings are app-only. Check them before the generic cache so a
-        // prior APPS/ANY decision can never make one appear in Games or a game category.
-        if (app.packageName in curatedPlayPackages) {
-            return if (mode == CorusTvMode.GAMES) {
-                CorusTvEligibility(false, CorusTvEligibility.UNSUPPORTED_DEVICE)
-            } else {
-                supportedPackageNames.add(supportKey(app.packageName, mode))
-                CorusTvEligibility(true, CorusTvEligibility.SUPPORTED)
-            }
-        }
         if (supportKey(app.packageName, mode) in supportedPackageNames) {
             return CorusTvEligibility(true, CorusTvEligibility.LISTING_SIGNAL)
         }
@@ -192,9 +178,6 @@ object CorusTvCatalogPolicy {
     fun isSupported(app: App, mode: CorusTvMode = CorusTvMode.ANY): Boolean =
         evaluate(app, mode).supported
 
-    fun isCuratedPlayApp(app: App, mode: CorusTvMode = CorusTvMode.ANY): Boolean =
-        mode != CorusTvMode.GAMES && app.packageName in curatedPlayPackages
-
     /**
      * Broad Play-catalog fallback for Home rows. Unlike [isSupported], this does not
      * require explicit TV listing evidence; it only removes apps with unmistakably
@@ -203,7 +186,6 @@ object CorusTvCatalogPolicy {
      * a single-card row when very few listings carry explicit TV keywords.
      */
     fun isCatalogFallback(app: App, mode: CorusTvMode = CorusTvMode.ANY): Boolean {
-        if (app.packageName in curatedPlayPackages && mode == CorusTvMode.GAMES) return false
         val metadata = buildList {
             add(app.displayName.orEmpty())
             add(app.categoryName.orEmpty())

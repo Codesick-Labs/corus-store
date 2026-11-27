@@ -205,7 +205,7 @@ class UpdateHelper @Inject constructor(
      * self-update preference off. The periodic check won't re-add it while disabled.
      */
     fun deleteSelfUpdate() {
-        AuroraApp.scope.launch { deleteUpdate(BuildConfig.APPLICATION_ID) }
+        AuroraApp.scope.launch { deleteUpdatesForPackage(BuildConfig.APPLICATION_ID) }
     }
 
     /**

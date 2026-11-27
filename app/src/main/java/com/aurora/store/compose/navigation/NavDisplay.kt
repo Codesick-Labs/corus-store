@@ -38,6 +38,7 @@ import com.aurora.store.ComposeActivity
 import com.aurora.store.R
 import com.aurora.store.compose.ui.about.AboutScreen
 import com.aurora.store.compose.ui.accounts.AccountsScreen
+import com.aurora.store.compose.ui.accounts.GoogleSignInScreen
 import com.aurora.store.compose.ui.blacklist.BlacklistScreen
 import com.aurora.store.compose.ui.commons.CategoryBrowseScreen
 import com.aurora.store.compose.ui.commons.ExpandedStreamBrowseScreen
@@ -204,6 +205,9 @@ fun NavDisplay(startDestination: NavKey) {
             Destination.Downloads -> backstack.add(Screen.Downloads)
             Destination.Notifications -> backstack.add(Screen.Notifications)
             Destination.Accounts -> backstack.add(Screen.Accounts)
+            is Destination.GoogleSignIn -> backstack.add(
+                Screen.GoogleSignIn(destination.makeDefault)
+            )
             Destination.About -> backstack.add(Screen.About)
             Destination.Favourite -> backstack.add(Screen.Favourite)
             Destination.Spoof -> backstack.add(Screen.Spoof)
@@ -339,6 +343,12 @@ fun NavDisplay(startDestination: NavKey) {
             entry<Screen.Downloads> { DownloadsScreen(onNavigateTo = ::navigate) }
             entry<Screen.Notifications> { NotificationsScreen(onNavigateTo = ::navigate) }
             entry<Screen.Accounts> { AccountsScreen(onNavigateTo = ::navigate) }
+            entry<Screen.GoogleSignIn> { screen ->
+                GoogleSignInScreen(
+                    makeDefault = screen.makeDefault,
+                    onNavigateBack = { backstack.removeLastOrNull() }
+                )
+            }
             entry<Screen.About> { AboutScreen() }
             entry<Screen.Favourite> { FavouriteScreen(onNavigateTo = ::navigate) }
             entry<Screen.Spoof> { SpoofScreen(onNavigateTo = ::navigate) }

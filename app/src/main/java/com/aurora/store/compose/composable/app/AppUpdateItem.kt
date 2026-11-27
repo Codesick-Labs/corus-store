@@ -85,6 +85,7 @@ fun AppUpdateItem(
             AnimatedAppIcon(
                 modifier = Modifier.requiredSize(64.dp),
                 iconUrl = update.iconURL,
+                fallbackText = update.displayName,
                 inProgress = inProgress,
                 progress = progress
             )

@@ -19,6 +19,7 @@ import com.aurora.store.BuildConfig
 import com.aurora.store.data.helper.DownloadHelper
 import com.aurora.store.data.helper.UpdateHelper
 import com.aurora.store.data.installer.AppInstaller
+import com.aurora.store.data.model.AppSource
 import com.aurora.store.data.model.BuildType
 import com.aurora.store.data.model.SelfUpdate
 import com.aurora.store.data.model.UpdateMode
@@ -231,14 +232,22 @@ class UpdateWorker @AssistedInject constructor(
             if (selfUpdate != null) {
                 updates.add(selfUpdate)
             } else {
-                updateDao.delete(context.packageName)
+                updateDao.deleteByPackage(context.packageName)
             }
 
             return@withContext updates.map {
+                // The self-update APK is a direct GitHub release asset, not a Play app.
+                // GITHUB keeps it out of Play-only auth/purchase logic and gives AppDetails
+                // a resolvable source when the user opens it from the update sheet.
                 Update.fromApp(
-                    context,
-                    it,
-                    isIncompatible = it.packageName in pristineSystemPackages
+                    context = context,
+                    app = it,
+                    isIncompatible = it.packageName in pristineSystemPackages,
+                    source = if (it.packageName == context.packageName) {
+                        AppSource.GITHUB
+                    } else {
+                        AppSource.PLAY
+                    }
                 )
             }.sortedBy { it.displayName.lowercase(Locale.getDefault()) }
         }

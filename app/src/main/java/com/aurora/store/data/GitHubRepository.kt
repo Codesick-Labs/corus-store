@@ -211,6 +211,7 @@ class GitHubRepository @Inject constructor(
             val release = fetchReleaseNotes(seedApp.repository, tag) ?: return@map app
             app.copy(
                 changelog = GitHubTvCatalogPolicy.changelog(release.changelog),
+                releaseDate = release.published.ifBlank { app.releaseDate },
                 releaseUrl = release.releaseUrl.ifBlank { app.releaseUrl }
             )
         }
@@ -337,6 +338,13 @@ class GitHubRepository @Inject constructor(
                     apkUrl = GitHubTvCatalogPolicy.imageUrl(technical.apkUrl)
                         .ifBlank { seed.apkUrl },
                     sha256 = technical.sha256.ifBlank { seed.sha256 },
+                    // Signer identity is never taken from a remote catalog or Atom feed.
+                    signerSha256 = seed.signerSha256,
+                    releaseDate = if (allowRefreshedNotes && app.releaseDate.isNotBlank()) {
+                        app.releaseDate.take(32)
+                    } else {
+                        seed.releaseDate
+                    },
                     categories = seed.categories,
                     license = seed.license,
                     sourceUrl = seed.sourceUrl,

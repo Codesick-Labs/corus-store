@@ -107,6 +107,7 @@ import com.aurora.store.compose.ui.details.composable.DataSafety
 import com.aurora.store.compose.ui.details.composable.DetailsHeader
 import com.aurora.store.compose.ui.details.composable.DetailsSectionHeader
 import com.aurora.store.compose.ui.details.composable.DeveloperDetails
+import com.aurora.store.compose.ui.details.composable.GitHubSourceCard
 import com.aurora.store.compose.ui.details.composable.PlayAboutCard
 import com.aurora.store.compose.ui.details.composable.PlayAppInfoCard
 import com.aurora.store.compose.ui.details.composable.PlayDetailsHero
@@ -685,7 +686,9 @@ private fun ScreenContentApp(
                     modifier = Modifier.fillMaxSize(),
                     state = listState,
                     contentPadding = PaddingValues(
-                        bottom = CorusSpace.PageMargin + CorusSpace.GutterXL
+                        bottom = CorusSpace.PageMargin +
+                            CorusSpace.GutterXL +
+                            CorusSpace.NavbarClearance
                     ),
                     verticalArrangement = Arrangement.spacedBy(CorusSpace.Section)
                 ) {
@@ -740,6 +743,12 @@ private fun ScreenContentApp(
                     if (isGitHubSource && readmeHighlights.isNotEmpty()) {
                         item {
                             PlayReadmeCard(highlights = readmeHighlights)
+                        }
+                    }
+
+                    if (isGitHubSource) {
+                        item {
+                            GitHubSourceCard(app = app)
                         }
                     }
 

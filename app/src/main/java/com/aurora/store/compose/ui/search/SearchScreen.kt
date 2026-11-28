@@ -582,7 +582,7 @@ private fun SearchDiscoveryContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = CorusSpace.PageMargin),
+            .padding(bottom = CorusSpace.PageMargin + CorusSpace.NavbarClearance),
         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
     ) {
         SearchHeader(
@@ -704,7 +704,9 @@ private fun SearchResultsContent(
     onSearchAppClick: (CorusSearchApp) -> Unit = {}
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = CorusSpace.NavbarClearance),
         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
     ) {
         SearchHeader(
@@ -802,7 +804,9 @@ private fun ColumnScope.SearchResultGrid(
             .weight(1f)
             .padding(horizontal = CorusSpace.PageMargin),
         columns = GridCells.Adaptive(minSize = CorusTv.GridCardMinWidth),
-        contentPadding = PaddingValues(bottom = CorusSpace.PageMargin),
+        contentPadding = PaddingValues(
+            bottom = CorusSpace.PageMargin + CorusSpace.NavbarClearance
+        ),
         horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
     ) {

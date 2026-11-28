@@ -54,6 +54,7 @@ import com.aurora.gplayapi.data.models.Rating
 import com.aurora.gplayapi.data.models.Review
 import com.aurora.store.R
 import com.aurora.store.compose.composable.CorusTvCatalog
+import com.aurora.store.compose.composable.Info
 import com.aurora.store.compose.composable.app.AnimatedAppIcon
 import com.aurora.store.compose.composable.corusFocusSurface
 import com.aurora.store.compose.composable.corusTvClickable
@@ -272,9 +273,13 @@ private fun playHeroMetadata(
         else -> Unit
     }
     if (isFDroidSource) {
-        return listOf(
+        val size = app.size.takeIf { it > 0 }
+            ?.let { CommonUtil.addSiPrefix(it) }
+        return listOfNotNull(
             sourceLabel.ifBlank { stringResource(R.string.corus_source_fdroid) },
             app.versionName.ifBlank { unavailable },
+            size,
+            app.updatedOn.takeIf { it.isNotBlank() },
             stringResource(R.string.corus_tv_optimized)
         ).joinToString("  •  ")
     }
@@ -414,6 +419,57 @@ fun PlayReadmeCard(highlights: List<String>, modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+    }
+}
+
+/** Provenance and verification for a GitHub Release, without Play trust claims. */
+@Composable
+fun GitHubSourceCard(app: App, modifier: Modifier = Modifier) {
+    val info = app.appInfo.appInfoMap
+    val source = info["Source"] ?: stringResource(R.string.corus_source_github)
+    val verification = info["Verification"].orEmpty()
+    val checksum = info["APK SHA-256"].orEmpty()
+    if (verification.isBlank() && checksum.isBlank()) return
+
+    Column(
+        modifier = modifier.padding(horizontal = CorusSpace.PageMargin),
+        verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
+    ) {
+        PlaySectionTitle(title = stringResource(R.string.corus_source_and_verification))
+        Info(
+            title = AnnotatedString(text = stringResource(R.string.corus_source_github)),
+            description = AnnotatedString(text = source)
+        )
+        if (verification.isNotBlank()) {
+            Info(
+                title = AnnotatedString(text = stringResource(R.string.corus_verification_label)),
+                description = AnnotatedString(text = verification)
+            )
+        }
+        if (checksum.isNotBlank()) {
+            Info(
+                title = AnnotatedString(text = stringResource(R.string.corus_checksum_label)),
+                description = AnnotatedString(text = checksum)
+            )
+        }
+        info["Signer SHA-256"]?.takeIf { it.isNotBlank() }?.let { signer ->
+            Info(
+                title = AnnotatedString(text = stringResource(R.string.corus_signer_label)),
+                description = AnnotatedString(text = signer)
+            )
+        }
+        info["Release tag"]?.takeIf { it.isNotBlank() }?.let { release ->
+            Info(
+                title = AnnotatedString(text = stringResource(R.string.corus_release_tag_label)),
+                description = AnnotatedString(text = release)
+            )
+        }
+        info["License"]?.takeIf { it.isNotBlank() }?.let { license ->
+            Info(
+                title = AnnotatedString(text = stringResource(R.string.corus_license_label)),
+                description = AnnotatedString(text = license)
+            )
         }
     }
 }

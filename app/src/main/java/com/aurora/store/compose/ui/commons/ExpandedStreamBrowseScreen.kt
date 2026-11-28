@@ -110,7 +110,7 @@ private fun ScreenContent(
                             start = CorusSpace.PageMargin,
                             end = CorusSpace.PageMargin,
                             top = CorusSpace.GutterMD,
-                            bottom = CorusSpace.PageMargin
+                            bottom = CorusSpace.PageMargin + CorusSpace.NavbarClearance
                         ),
                         horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
                         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)

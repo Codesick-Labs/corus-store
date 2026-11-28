@@ -81,6 +81,36 @@ object CertUtil {
         emptyList()
     }
 
+    /** SHA-256 fingerprints of the signing certificates embedded in an APK file. */
+    fun getArchiveCertificateHashes(context: Context, apkPath: String): List<String> {
+        val flags = if (isPAndAbove) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            PackageManager.GET_SIGNATURES
+        }
+        val packageInfo = context.packageManager.getPackageArchiveInfo(apkPath, flags) ?: return emptyList()
+        val signatures = if (isPAndAbove) {
+            packageInfo.signingInfo?.let { signingInfo ->
+                if (signingInfo.hasMultipleSigners()) {
+                    signingInfo.apkContentsSigners.toList()
+                } else {
+                    signingInfo.signingCertificateHistory.toList()
+                }
+            }.orEmpty()
+        } else {
+            @Suppress("DEPRECATION")
+            packageInfo.signatures?.toList().orEmpty()
+        }
+        return signatures.map { signature ->
+            val digest = MessageDigest.getInstance(Algorithm.SHA256.value)
+                .digest(signature.generateX509Certificate().encoded)
+            digest.joinToString("") { byte ->
+                (byte.toInt() and 0xFF).toString(16).padStart(2, '0')
+            }
+        }
+    }
+
     private fun isSignedByFDroid(context: Context, packageName: String): Boolean = try {
         getX509Certificates(context, packageName).any { cert ->
             cert.subjectDN.name

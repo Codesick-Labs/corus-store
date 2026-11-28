@@ -142,6 +142,9 @@ object CorusSpace {
     val GutterXL = 28.dp
     val Section = 32.dp
     val PageMargin = 40.dp
+
+    /** Extra bottom clearance so the final row never sits under the TV shell/navbar. */
+    val NavbarClearance = 12.dp
 }
 
 /** Radius scale unchanged; component dimensions tuned down for STB. */

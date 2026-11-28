@@ -35,6 +35,7 @@ import com.aurora.store.AuroraApp
 import com.aurora.store.R
 import com.aurora.store.data.AccountRepository
 import com.aurora.store.data.FDroidRepository
+import com.aurora.store.data.GitHubRepository
 import com.aurora.store.data.event.InstallerEvent
 import com.aurora.store.data.helper.DownloadHelper
 import com.aurora.store.data.installer.AppInstaller
@@ -87,6 +88,7 @@ class DownloadWorker @AssistedInject constructor(
     private val httpClient: IHttpClient,
     private val accountRepository: AccountRepository,
     private val fdroidRepository: FDroidRepository,
+    private val githubRepository: GitHubRepository,
     @Assisted private val context: Context,
     @Assisted workerParams: WorkerParameters
 ) : AuthWorker(authProvider, tokenProvider, context, workerParams) {
@@ -292,6 +294,7 @@ class DownloadWorker @AssistedInject constructor(
             files.forEach { file ->
                 val path = PathUtil.getLocalFile(context, file, download).absolutePath
                 if (path !in verifiedFiles) require(verifyFile(file))
+                if (source == AppSource.GITHUB) require(verifyGitHubSigner(file))
             }
         } catch (exception: Exception) {
             Log.e(TAG, "Failed to verify ${download.packageName}", exception)
@@ -704,6 +707,22 @@ class DownloadWorker @AssistedInject constructor(
         if (status == DownloadStatus.FAILED) {
             NotificationUtil.refreshGroupSummaries(context)
         }
+    }
+
+    /** GitHub entries may pin the developer signing certificate in the seed catalog. */
+    private fun verifyGitHubSigner(gFile: PlayFile): Boolean {
+        val expected = githubRepository.findInCatalog(download.packageName)
+            ?.signerSha256
+            ?.takeIf { it.isNotBlank() }
+            ?: return true
+        val apkPath = PathUtil.getLocalFile(context, gFile, download).absolutePath
+        val actual = CertUtil.getArchiveCertificateHashes(context, apkPath)
+            .firstOrNull().orEmpty()
+        if (actual.isBlank()) {
+            Log.e(TAG, "Could not read signing certificate for ${gFile.name}")
+            return false
+        }
+        return expected.equals(actual, ignoreCase = true)
     }
 
     /**

@@ -117,7 +117,9 @@ private fun ScreenContent(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = listState,
-                contentPadding = PaddingValues(bottom = CorusSpace.PageMargin),
+                contentPadding = PaddingValues(
+                    bottom = CorusSpace.PageMargin + CorusSpace.NavbarClearance
+                ),
                 verticalArrangement = Arrangement.spacedBy(CorusSpace.Section)
             ) {
                 item {

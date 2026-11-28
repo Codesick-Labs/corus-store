@@ -6,6 +6,9 @@
 package com.aurora.store.data.parser
 
 import java.io.StringReader
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 
@@ -20,7 +23,8 @@ object GitHubReleaseFeedParser {
     data class ReleaseEntry(
         val tag: String,
         val releaseUrl: String,
-        val changelog: String
+        val changelog: String,
+        val published: String = ""
     )
 
     private const val TAG_MARKER = "/tag/"
@@ -59,6 +63,7 @@ object GitHubReleaseFeedParser {
         var capture: String? = null
         var releaseUrl: String? = null
         var content: String? = null
+        var published: String? = null
 
         while (entries.size < maxEntries && parser.eventType != XmlPullParser.END_DOCUMENT) {
             when (parser.next()) {
@@ -68,6 +73,7 @@ object GitHubReleaseFeedParser {
                         inEntry = true
                         releaseUrl = null
                         content = null
+                        published = null
                     } else if (inEntry && depth == 3) {
                         when {
                             parser.name.equals("link", ignoreCase = true) &&
@@ -82,13 +88,16 @@ object GitHubReleaseFeedParser {
                             }
 
                             parser.name.equals("content", ignoreCase = true) -> capture = "content"
+                            parser.name.equals("updated", ignoreCase = true) ->
+                                capture = "published"
                         }
                     }
                 }
 
                 XmlPullParser.TEXT -> {
-                    if (capture == "content") {
-                        content = (content.orEmpty()) + parser.text
+                    when (capture) {
+                        "content" -> content = (content.orEmpty()) + parser.text
+                        "published" -> published = (published.orEmpty()) + parser.text
                     }
                 }
 
@@ -96,12 +105,22 @@ object GitHubReleaseFeedParser {
                     if (capture == "content" && parser.name.equals("content", ignoreCase = true)) {
                         capture = null
                     }
+                    if (capture == "published" &&
+                        parser.name.equals("updated", ignoreCase = true)
+                    ) {
+                        capture = null
+                    }
                     if (inEntry && depth == 2 && parser.name.equals("entry", ignoreCase = true)) {
                         val url = releaseUrl.orEmpty()
                         val tag = tagFrom(url)
                         val notes = sanitizeChangelog(content.orEmpty(), maxChangelogChars)
                         if (tag.isNotBlank() && notes.isNotBlank()) {
-                            entries += ReleaseEntry(tag, url, notes)
+                            entries += ReleaseEntry(
+                                tag = tag,
+                                releaseUrl = url,
+                                changelog = notes,
+                                published = formatPublished(published.orEmpty())
+                            )
                         }
                         inEntry = false
                     }
@@ -114,6 +133,18 @@ object GitHubReleaseFeedParser {
         }
 
         return entries
+    }
+
+    /** Atom timestamps are ISO-8601 UTC; surface them as a compact Play-style date. */
+    private fun formatPublished(raw: String): String {
+        val value = raw.trim().substringBefore(".")
+        if (!value.endsWith("Z")) return ""
+        val sourceFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val timestamp = runCatching { sourceFormat.parse(value) }.getOrNull() ?: return ""
+        val displayFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+        return displayFormat.format(timestamp)
     }
 
     private fun tagFrom(releaseUrl: String): String {

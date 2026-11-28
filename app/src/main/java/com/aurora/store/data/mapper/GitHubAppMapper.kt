@@ -7,7 +7,9 @@ package com.aurora.store.data.mapper
 
 import com.aurora.gplayapi.data.models.App
 import com.aurora.gplayapi.data.models.Artwork
+import com.aurora.gplayapi.data.models.ContentRating
 import com.aurora.gplayapi.data.models.PlayFile
+import com.aurora.gplayapi.data.models.details.AppInfo
 import com.aurora.store.data.model.GitHubApp
 import com.aurora.store.data.model.GitHubDefaults
 
@@ -42,14 +44,35 @@ object GitHubAppMapper {
             GitHubDefaults.SOURCE_LABEL,
             entry.categories.firstOrNull()
         ).joinToString("  •  "),
+        appInfo = AppInfo(sourceInfo(entry)),
+        contentRating = ContentRating(title = "Not rated"),
         isFree = true,
         containsAds = false,
         offerType = 0,
         targetSdk = entry.targetSdk,
-        updatedOn = "",
+        updatedOn = entry.releaseDate,
         inPlayStore = false,
         isInstalled = false
     )
+
+    /** Corus-specific provenance, shown in the More pane without borrowing Play fields. */
+    private fun sourceInfo(entry: GitHubApp): Map<String, String> = linkedMapOf<String, String>()
+        .apply {
+            put("Source", GitHubDefaults.SOURCE_LABEL)
+            if (entry.repository.isNotBlank()) put("Repository", entry.repository)
+            if (entry.releaseTag.isNotBlank()) put("Release tag", entry.releaseTag)
+            if (entry.license.isNotBlank()) put("License", entry.license)
+            if (entry.sha256.isNotBlank()) put("APK SHA-256", entry.sha256)
+            if (entry.signerSha256.isNotBlank()) {
+                put("Signer SHA-256", entry.signerSha256)
+                put(
+                    "Verification",
+                    "SHA-256 and developer signature pinned by Corus catalog"
+                )
+            } else {
+                put("Verification", "SHA-256 pinned by Corus catalog")
+            }
+        }
 
     /** Keeps the full README context available to the "More" pane, not just the short card. */
     private fun readmeDescription(entry: GitHubApp): String = buildString {
@@ -62,6 +85,12 @@ object GitHubAppMapper {
         }
         if (entry.sourceUrl.isNotBlank()) {
             append("<p>Source: ${escape(entry.sourceUrl)}</p>")
+        }
+        if (entry.releaseTag.isNotBlank()) {
+            append("<p>Release: ${escape(entry.releaseTag)}</p>")
+        }
+        if (entry.license.isNotBlank()) {
+            append("<p>License: ${escape(entry.license)}</p>")
         }
     }
 

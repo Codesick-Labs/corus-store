@@ -69,8 +69,8 @@ configure<ApplicationExtension> {
             version = release(30)
         }
 
-        versionCode = 80
-        versionName = "1.0.3"
+        versionCode = 81
+        versionName = "1.0.4"
 
         // Ship only the Corus-authored English resources. Upstream locale files
         // still contain legacy Aurora wording and must not appear in release APKs.

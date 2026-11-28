@@ -42,6 +42,8 @@ data class GitHubApp(
     val changelog: String = "",
     val apkUrl: String,
     val sha256: String,
+    val signerSha256: String = "",
+    val releaseDate: String = "",
     val categories: List<String> = emptyList(),
     val license: String = "",
     val sourceUrl: String = "",

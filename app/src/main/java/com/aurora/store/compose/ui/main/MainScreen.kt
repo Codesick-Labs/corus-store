@@ -33,6 +33,7 @@ import com.aurora.store.compose.composable.CorusMainTopBar
 import com.aurora.store.compose.composable.TrackerUpdateWarningDialog
 import com.aurora.store.compose.composition.LocalNetworkStatus
 import com.aurora.store.compose.navigation.Destination
+import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.ui.apps.AppsGamesScreen
 import com.aurora.store.compose.ui.apps.HomeDiscoverContent
 import com.aurora.store.compose.ui.commons.MoreSheet
@@ -190,6 +191,7 @@ fun MainScreen(
         Box(
             modifier = Modifier
                 .padding(paddingValues)
+                .padding(bottom = CorusSpace.NavbarClearance)
                 .consumeWindowInsets(paddingValues)
                 .fillMaxSize()
         ) {

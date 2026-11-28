@@ -28,6 +28,12 @@
     <string name="corus_github_results" translatable="false">"GitHub releases"</string>
     <string name="corus_github_apps" translatable="false">"Curated GitHub apps"</string>
     <string name="corus_source_github" translatable="false">"GitHub"</string>
+    <string name="corus_source_and_verification" translatable="false">"Source &amp; verification"</string>
+    <string name="corus_verification_label" translatable="false">"Verification"</string>
+    <string name="corus_checksum_label" translatable="false">"APK SHA-256"</string>
+    <string name="corus_signer_label" translatable="false">"Signer SHA-256"</string>
+    <string name="corus_release_tag_label" translatable="false">"Release"</string>
+    <string name="corus_license_label" translatable="false">"License"</string>
     <string name="corus_tagline" translatable="false">"TV app catalog"</string>
     <string name="corus_featured" translatable="false">"Featured for you"</string>
     <string name="corus_recommended" translatable="false">"Recommended on Corus"</string>

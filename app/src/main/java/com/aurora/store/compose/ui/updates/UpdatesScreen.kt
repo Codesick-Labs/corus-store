@@ -6,6 +6,7 @@
 package com.aurora.store.compose.ui.updates
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aurora.store.R
@@ -38,7 +40,6 @@ import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.theme.CorusType
 import com.aurora.store.data.model.AppSource
-import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.model.key
 import com.aurora.store.data.room.download.Download
 import com.aurora.store.data.room.update.Update
@@ -82,6 +83,7 @@ private fun UpdatesSectionHeader(
 @Composable
 fun UpdatesScreen(
     viewModel: UpdatesViewModel = hiltViewModel(),
+    header: @Composable () -> Unit = {},
     onNavigateTo: (Destination) -> Unit = {},
     onRequestUpdate: (Update) -> Unit = {},
     onRequestUpdateAll: (List<Update>) -> Unit = {},
@@ -139,20 +141,37 @@ fun UpdatesScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
                 ) {
+                    item(key = "main_top_bar") {
+                        header()
+                    }
                     items(10) { ShimmerUpdateItem() }
                 }
             }
 
             updateMap.isEmpty() && ignoredUpdates.isEmpty() -> {
-                Placeholder(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = CorusSpace.PageMargin),
-                    painter = painterResource(R.drawable.ic_updates),
-                    message = stringResource(R.string.details_no_updates),
-                    actionLabel = stringResource(R.string.check_updates),
-                    onAction = { viewModel.fetchUpdates() }
-                )
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = CorusSpace.PageMargin)
+                ) {
+                    item(key = "main_top_bar") {
+                        header()
+                    }
+                    item(key = "updates_empty") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(520.dp)
+                        ) {
+                            Placeholder(
+                                modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
+                                painter = painterResource(R.drawable.ic_updates),
+                                message = stringResource(R.string.details_no_updates),
+                                actionLabel = stringResource(R.string.check_updates),
+                                onAction = { viewModel.fetchUpdates() }
+                            )
+                        }
+                    }
+                }
             }
 
             else -> {
@@ -166,6 +185,10 @@ fun UpdatesScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
                 ) {
+                    item(key = "main_top_bar") {
+                        header()
+                    }
+
                     if (selfEntries.isNotEmpty()) {
                         item(key = "header_self") {
                             UpdatesSectionHeader(
@@ -316,7 +339,7 @@ private fun LazyListScope.sectionGap(name: String) {
 
 private fun Download?.isActive(): Boolean {
     if (this == null) return false
-    return !isFinished || status == DownloadStatus.COMPLETED
+    return !isFinished
 }
 
 private fun LazyListScope.updateItems(

@@ -1,5 +1,37 @@
 # Corus Store changelog
 
+## v1.0.5 (82)
+
+- Unified Home and Search category cards on one six-category Corus catalog, so visible
+  labels, icons, Play categories, and browse URLs match on both surfaces.
+- Canonical Corus category title and key now survive `CategoryBrowse` navigation. Category
+  pages no longer display Play aliases such as `Entertainment` or `Action`.
+- Category matching now follows Corus alias priority instead of Play's response order, so
+  `Streaming & Video` prefers Play's video-player category over the broader `Entertainment`
+  bucket.
+- Category browse results are deduplicated, eligibility-ranked, and sorted by category
+  relevance, explicit TV support, installs, rating, then name. Category-scoped Play listings
+  without detailed metadata remain as secondary entries instead of producing empty grids.
+- Fixed Home category chips that could silently do nothing; category text fallback now
+  opens Search with the same label from both surfaces.
+- Fixed TV-eligibility caching so game/app decisions are kept separately per package.
+- Merged category contents links from both Play response payloads and drained category
+  continuation pages before showing the final grid.
+- Search uses a compact field with a lighter surface, removing the full-width dark strip
+  from the navbar/header area while keeping every filter visible.
+- Moved the navbar into each page's scrollable content so it sits at the top of the page
+  instead of being pinned to the screen. It keeps its own space, scrolls away with the page,
+  and has no hide/show animation; users scroll back to the top to switch tabs.
+- Removed the full-width dark bar behind the navbar and the account pill fill; restored the
+  Home/Apps/Games/Updates pill containers and kept the utility icon circles. Selection and
+  focus use text colour and the 2 dp ring.
+- Page content starts below the navbar, but the navbar itself has no dark fill behind it.
+- Removed the extra 16 dp bottom clearance and made the system navigation bar transparent
+  (hidden on TV), so there is no overlapping dark line at the footer.
+- Notifications, Updates, and the navbar badge now use the same filtered update source.
+  Notification read state is persisted locally and survives returning Home.
+- Centralized navbar clearance at the navigation root.
+
 ## Unreleased
 
 - Added a persistent Corus Store AppDetails entry from the More sheet, with installed version,

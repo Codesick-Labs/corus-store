@@ -6,13 +6,18 @@
 
 package com.aurora.store
 
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -23,8 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -34,8 +42,10 @@ import com.aurora.extensions.getPackageName
 import com.aurora.store.R
 import com.aurora.store.compose.composable.CorusInstalledToast
 import com.aurora.store.compose.composition.LocalNetworkStatus
+import com.aurora.store.compose.composition.LocalTopBarVisibility
 import com.aurora.store.compose.composition.LocalUI
 import com.aurora.store.compose.composition.UI
+import com.aurora.store.compose.composition.rememberCorusTopBarVisibility
 import com.aurora.store.compose.navigation.NavDisplay
 import com.aurora.store.compose.navigation.Screen
 import com.aurora.store.compose.theme.AuroraTheme
@@ -68,9 +78,18 @@ class ComposeActivity : FragmentActivity() {
 
         val startDestination = resolveStartDestination()
 
-        val localUI = when {
-            PackageUtil.isTv(this) -> UI.TV
-            else -> UI.DEFAULT
+        val isTv = PackageUtil.isTv(this)
+        val localUI = if (isTv) UI.TV else UI.DEFAULT
+
+        // No grey system bar under the TV chrome. On TV it is hidden outright;
+        // elsewhere it stays functional but transparent with no contrast scrim.
+        window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+        if (isTv) {
+            WindowCompat.getInsetsController(window, window.decorView)
+                ?.hide(WindowInsetsCompat.Type.navigationBars())
         }
 
         setContent {
@@ -79,6 +98,7 @@ class ComposeActivity : FragmentActivity() {
             )
             AuroraTheme {
                 var installedPackage by remember { mutableStateOf<String?>(null) }
+                val topBarVisibility = rememberCorusTopBarVisibility()
 
                 // One global install confirmation for every install path: details,
                 // updates, downloads and bulk actions all emit the same event.
@@ -144,21 +164,36 @@ class ComposeActivity : FragmentActivity() {
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
-                Box(modifier = Modifier.fillMaxSize()) {
-                    when (lockState) {
-                        LockState.UNLOCKED -> CompositionLocalProvider(
-                            LocalUI provides localUI,
-                            LocalNetworkStatus provides networkStatus
-                        ) {
-                            NavDisplay(startDestination = startDestination)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surface)
+                        .nestedScroll(topBarVisibility.nestedScrollConnection)
+                ) {
+                    // Keep only the real system-bar inset. The old extra 16 dp bottom
+                    // clearance showed as an overlapping dark line on TV.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .navigationBarsPadding()
+                    ) {
+                        when (lockState) {
+                            LockState.UNLOCKED -> CompositionLocalProvider(
+                                LocalUI provides localUI,
+                                LocalNetworkStatus provides networkStatus,
+                                LocalTopBarVisibility provides topBarVisibility
+                            ) {
+                                NavDisplay(startDestination = startDestination)
+                            }
+
+                            // Plain surface behind the prompt so dismissing it doesn't flash the lock card
+                            LockState.AUTHENTICATING ->
+                                Surface(modifier = Modifier.fillMaxSize()) {}
+
+                            LockState.LOCKED -> AppLockScreen(
+                                onUnlock = { lockState = LockState.AUTHENTICATING }
+                            )
                         }
-
-                        // Plain surface behind the prompt so dismissing it doesn't flash the lock card
-                        LockState.AUTHENTICATING -> Surface(modifier = Modifier.fillMaxSize()) {}
-
-                        LockState.LOCKED -> AppLockScreen(
-                            onUnlock = { lockState = LockState.AUTHENTICATING }
-                        )
                     }
 
                     installedPackage?.let { packageName ->

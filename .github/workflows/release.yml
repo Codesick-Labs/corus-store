@@ -147,7 +147,7 @@ jobs:
 
             Corus Store is an independent, open-source Android TV storefront built and released by
             Codesick Labs. The first stable public release was v1.0; the current maintained build is
-            v1.0.3.
+            v1.0.5.
 
             ### Highlights
 
@@ -162,6 +162,8 @@ jobs:
             - v1.0.2: guided Permissions onboarding and Corus self-update details with icon, changelog, and AppDetails.
             - v1.0.2: hardcoded PVR Live curation removed; the recommendation engine plan is attached as RECOMMENDATIONS.md.
             - v1.0.3: on-device ranked TV-safe recommendations from local signals and regional Play charts.
+            - v1.0.5: Home and Search share one six-category catalog with deterministic TV-safe category sorting.
+            - v1.0.5: top bar hides on downward scroll and returns on upward scroll; Search filters and category tiles stay visible.
 
             ### Verify this download
 

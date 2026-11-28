@@ -1,8 +1,9 @@
 /*
  * Corus Store TV frontend — notification feed from real local state.
  *
- * Read state stays local UI state; the feed itself is derived from the update
- * database, the download database, and install events emitted this session.
+ * The feed deliberately uses UpdateHelper, the same filtered source as the Updates
+ * tab and the navbar badge. Raw update-table rows can include ignored or invalid-cert
+ * entries, which previously made Notifications and Updates disagree.
  */
 
 package com.aurora.store.viewmodel.notifications
@@ -16,12 +17,15 @@ import com.aurora.store.R
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.ui.notifications.CorusNotificationUi
 import com.aurora.store.data.event.InstallerEvent
+import com.aurora.store.data.helper.CorusNotificationReadStore
+import com.aurora.store.data.helper.UpdateHelper
+import com.aurora.store.data.model.DownloadStatus
 import com.aurora.store.data.room.download.DownloadDao
-import com.aurora.store.data.room.update.UpdateDao
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -31,26 +35,30 @@ import kotlinx.coroutines.flow.update
 @HiltViewModel
 class NotificationsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val updateDao: UpdateDao,
-    private val downloadDao: DownloadDao
+    updateHelper: UpdateHelper,
+    private val downloadDao: DownloadDao,
+    private val readStore: CorusNotificationReadStore
 ) : ViewModel() {
 
     private val recentInstalls = MutableStateFlow<List<String>>(emptyList())
 
+    val readIds = readStore.readIds
+
     val notifications = combine(
-        updateDao.updates(),
+        updateHelper.updates,
         downloadDao.downloads(),
         recentInstalls
     ) { updates, downloads, installs ->
+        val visibleUpdates = updates.orEmpty()
         buildList {
-            if (updates.isNotEmpty()) {
+            if (visibleUpdates.isNotEmpty()) {
                 add(
                     CorusNotificationUi(
-                        id = "updates:${updates.size}",
+                        id = "updates:${visibleUpdates.size}",
                         iconRes = R.drawable.ic_updates,
                         title = context.getString(
                             R.string.notifications_updates_ready,
-                            updates.size
+                            visibleUpdates.size
                         ),
                         message = context.getString(R.string.notifications_updates_message),
                         actionLabel = context.getString(R.string.notifications_review_updates),
@@ -74,7 +82,10 @@ class NotificationsViewModel @Inject constructor(
             }
 
             downloads
-                .filterNot { it.status.name in setOf("QUEUED", "DOWNLOADING") }
+                .filter {
+                    it.status in DownloadStatus.finished ||
+                        it.status == DownloadStatus.UNAVAILABLE
+                }
                 .maxByOrNull { it.downloadedAt }
                 ?.let { download ->
                     add(
@@ -91,8 +102,16 @@ class NotificationsViewModel @Inject constructor(
         }
     }.stateIn(
         viewModelScope,
-        kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000),
+        SharingStarted.WhileSubscribed(5_000),
         emptyList()
+    )
+
+    val unreadCount = combine(notifications, readIds) { feed, read ->
+        feed.count { notification -> notification.id !in read }
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        0
     )
 
     init {
@@ -104,6 +123,10 @@ class NotificationsViewModel @Inject constructor(
             }
             .launchIn(viewModelScope)
     }
+
+    fun markRead(id: String) = readStore.markRead(id)
+
+    fun markAllRead(ids: Collection<String>) = readStore.markAllRead(ids)
 
     private fun packageLabel(packageName: String): String = try {
         val pm = context.packageManager

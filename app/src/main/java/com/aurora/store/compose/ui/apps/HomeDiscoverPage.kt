@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,7 +42,9 @@ import com.aurora.store.compose.composable.ShimmerCarouselSection
 import com.aurora.store.compose.ui.recommendation.CorusRecommendationSection
 import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.theme.CorusType
+import com.aurora.store.data.model.CorusTvCategory
 import com.aurora.store.data.model.ViewState
+import com.aurora.store.data.tv.CorusCategoryCatalog
 import com.aurora.store.data.tv.CorusTvCatalogPolicy
 import com.aurora.store.data.tv.CorusTvMode
 import com.aurora.store.viewmodel.category.CategoryViewModel
@@ -99,33 +102,9 @@ private fun tvAppsIn(
     return HomeCluster(apps = apps, anchor = anchor)
 }
 
-private fun categoryFor(categories: List<Category>, label: String): Category? {
-    val needle = label.lowercase()
-    return categories.firstOrNull { category ->
-        val title = category.title.lowercase()
-        when {
-            needle.contains("stream") -> title.contains("video") ||
-                title.contains("entertainment") ||
-                title.contains("stream")
-            needle.contains("gamepad") -> title.contains("game") ||
-                title.contains("arcade") ||
-                title.contains("action")
-            needle.contains("music") -> title.contains("music") ||
-                title.contains("audio") ||
-                title.contains("podcast")
-            needle.contains("family") -> title.contains("family") || title.contains("kids")
-            needle.contains("util") -> listOf(
-                "tool", "utility", "utilities", "file", "player", "media",
-                "launcher", "personalization", "browser", "network", "cast",
-                "productivity", "backup", "cloud"
-            ).any(title::contains)
-            else -> title == needle
-        }
-    }
-}
-
 @Composable
 internal fun HomeDiscoverContent(
+    header: @Composable () -> Unit = {},
     streamViewModel: StreamViewModel,
     categoryViewModel: CategoryViewModel,
     appChartViewModel: TopChartViewModel,
@@ -134,16 +113,17 @@ internal fun HomeDiscoverContent(
     favourites: List<App> = emptyList(),
     onAppClick: (App) -> Unit,
     onHeaderClick: (StreamCluster) -> Unit,
-    onCategoryClick: (Category) -> Unit,
+    onCategoryClick: (CorusTvCategory) -> Unit,
     onFavouritesClick: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     val appsCategory = StreamContract.Category.APPLICATION
     val gamesCategory = StreamContract.Category.GAME
 
     LaunchedEffect(Unit) {
         streamViewModel.getStreamBundle(appsCategory, StreamContract.Type.HOME)
         streamViewModel.getStreamBundle(gamesCategory, StreamContract.Type.HOME)
-        categoryViewModel.getCategoryList(Category.Type.APPLICATION)
+        categoryViewModel.getCategoryLists()
         appChartViewModel.getStreamCluster(
             TopChartsContract.Type.APPLICATION,
             TopChartsContract.Chart.TOP_SELLING_FREE
@@ -190,7 +170,11 @@ internal fun HomeDiscoverContent(
         mode = CorusTvMode.GAMES,
         extraCluster = gameChartCluster
     )
-    val categories = categoryStash?.get(Category.Type.APPLICATION).orEmpty()
+    val appCategories = categoryStash?.get(Category.Type.APPLICATION).orEmpty()
+    val gameCategories = categoryStash?.get(Category.Type.GAME).orEmpty()
+    val categories = remember(appCategories, gameCategories) {
+        CorusCategoryCatalog.build(context, appCategories, gameCategories)
+    }
     var emptyAppPageAttempts by remember { mutableIntStateOf(0) }
     var emptyGamePageAttempts by remember { mutableIntStateOf(0) }
     val appClusterContinuation = appBundle?.streamClusters?.values?.firstOrNull { it.hasNext() }
@@ -234,6 +218,10 @@ internal fun HomeDiscoverContent(
         contentPadding = PaddingValues(bottom = CorusSpace.PageMargin),
         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
     ) {
+        item(key = "main_top_bar") {
+            header()
+        }
+
         if (favourites.isEmpty() &&
             appCluster.apps.isEmpty() &&
             gameCluster.apps.isEmpty() &&
@@ -359,13 +347,6 @@ internal fun HomeDiscoverContent(
         }
 
         item(key = "home_categories") {
-            val labels = listOf(
-                R.string.corus_streaming,
-                R.string.corus_gamepad_games,
-                R.string.corus_music_audio,
-                R.string.corus_family,
-                R.string.corus_utilities
-            )
             Column(
                 modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
                 verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
@@ -376,14 +357,11 @@ internal fun HomeDiscoverContent(
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)) {
-                    items(items = labels, key = { it }) { labelRes ->
-                        val label = stringResource(labelRes)
+                    items(items = categories, key = { it.key }) { category ->
                         CorusCategoryChip(
-                            label = label,
+                            label = category.title,
                             selected = false,
-                            onClick = {
-                                categoryFor(categories, label)?.let(onCategoryClick)
-                            }
+                            onClick = { onCategoryClick(category) }
                         )
                     }
                 }

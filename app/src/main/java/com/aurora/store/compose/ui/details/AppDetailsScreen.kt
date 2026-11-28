@@ -686,9 +686,7 @@ private fun ScreenContentApp(
                     modifier = Modifier.fillMaxSize(),
                     state = listState,
                     contentPadding = PaddingValues(
-                        bottom = CorusSpace.PageMargin +
-                            CorusSpace.GutterXL +
-                            CorusSpace.NavbarClearance
+                        bottom = CorusSpace.PageMargin + CorusSpace.GutterXL
                     ),
                     verticalArrangement = Arrangement.spacedBy(CorusSpace.Section)
                 ) {

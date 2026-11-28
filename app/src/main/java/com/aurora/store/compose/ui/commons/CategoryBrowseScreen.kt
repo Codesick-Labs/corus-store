@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -33,11 +34,13 @@ import com.aurora.store.compose.composable.Placeholder
 import com.aurora.store.compose.navigation.Destination
 import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.data.model.ViewState
+import com.aurora.store.data.tv.CorusCategoryCatalog
 import com.aurora.store.viewmodel.subcategory.CategoryStreamViewModel
 
 @Composable
 fun CategoryBrowseScreen(
     title: String,
+    categoryKey: String,
     browseUrl: String,
     onNavigateTo: (Destination) -> Unit,
     viewModel: CategoryStreamViewModel = hiltViewModel(
@@ -67,6 +70,8 @@ fun CategoryBrowseScreen(
                 val bundle = (uiState as? ViewState.Success<*>)?.data as? StreamBundle
                 CategoryContent(
                     streamBundle = bundle,
+                    categoryTitle = title,
+                    categoryKey = categoryKey,
                     onAppClick = { app ->
                         onNavigateTo(Destination.AppDetails(app.packageName))
                     },
@@ -97,6 +102,8 @@ private fun CorusCategoryHeader(title: String) {
 @Composable
 private fun CategoryContent(
     streamBundle: StreamBundle?,
+    categoryTitle: String,
+    categoryKey: String,
     onAppClick: (App) -> Unit,
     onScrolledToEnd: () -> Unit
 ) {
@@ -112,9 +119,15 @@ private fun CategoryContent(
         return
     }
 
-    val apps = streamBundle.streamClusters.values
-        .flatMap { cluster -> cluster.clusterAppList }
-        .distinctBy { app -> app.packageName }
+    val apps = remember(streamBundle, categoryTitle, categoryKey) {
+        CorusCategoryCatalog.filterAndSort(
+            apps = streamBundle.streamClusters.values.flatMap { cluster ->
+                cluster.clusterAppList
+            },
+            categoryTitle = categoryTitle,
+            categoryKey = categoryKey
+        )
+    }
 
     val hasClusterPages = streamBundle.streamClusters.values.any { it.hasNext() }
     if (apps.isEmpty() && !streamBundle.hasNext() && !hasClusterPages) {

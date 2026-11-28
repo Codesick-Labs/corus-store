@@ -143,8 +143,8 @@ object CorusSpace {
     val Section = 32.dp
     val PageMargin = 40.dp
 
-    /** Extra bottom clearance so the final row never sits under the TV shell/navbar. */
-    val NavbarClearance = 12.dp
+    /** Extra bottom clearance applied once at the navigation root for every screen. */
+    val NavbarClearance = 16.dp
 }
 
 /** Radius scale unchanged; component dimensions tuned down for STB. */
@@ -166,11 +166,25 @@ object CorusSize {
     val ButtonHeight = 40.dp
     val SearchHeight = 44.dp
     val SearchCompactHeight = 40.dp
+
+    /**
+     * Search is a focused 10-foot control, not a full-width dark strip. Keeping it
+     * compact preserves the Corus header rhythm and leaves the tab row readable.
+     */
+    val SearchFieldWidth = 420.dp
     val HeroMinHeight = 320.dp
     val CatalogHeroMinHeight = 280.dp
 
     /** Compact hero for 540 dp-tall STB tabs; keeps content above the screen edge. */
     val TabHeroMinHeight = 208.dp
+
+    /**
+     * Compact horizontal category card. The old 132 dp vertical card consumed two
+     * full rows on the STB, leaving only a couple of app cards visible underneath.
+     */
+    val CategoryTileHeight = 76.dp
+    val CategoryTileIconSize = 40.dp
+    val CategoryTileIcon = 24.dp
 
     /** One shared content width for Library, Downloads, Notifications and Settings. */
     val ContentMaxWidth = 1600.dp

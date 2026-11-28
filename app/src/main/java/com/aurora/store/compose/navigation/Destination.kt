@@ -26,13 +26,21 @@ sealed class Destination {
     data class DevProfile(val devId: String) : Destination()
     data class AppUpdate(val update: Update) : Destination()
 
-    data object Search : Destination()
+    data class Search(val initialQuery: String? = null) : Destination()
     data object Downloads : Destination()
     data object Notifications : Destination()
 
     data class StreamBrowse(val cluster: StreamCluster) : Destination()
     data class ExpandedStreamBrowse(val title: String, val browseUrl: String) : Destination()
-    data class CategoryBrowse(val category: Category) : Destination()
+    /**
+     * [category] is only the Play stream source. [title] and [key] are the canonical
+     * Corus category identity so Home and Search cannot drift into Play's labels.
+     */
+    data class CategoryBrowse(
+        val category: Category,
+        val title: String,
+        val key: String
+    ) : Destination()
     data class PermissionRationale(val permissions: Set<PermissionType>) : Destination()
 
     data object Accounts : Destination()

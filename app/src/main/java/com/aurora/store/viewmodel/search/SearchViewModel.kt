@@ -27,7 +27,6 @@ import com.aurora.gplayapi.helpers.TopChartsHelper
 import com.aurora.gplayapi.helpers.contracts.SearchContract
 import com.aurora.gplayapi.helpers.contracts.TopChartsContract
 import com.aurora.store.AuroraApp
-import com.aurora.store.R
 import com.aurora.store.data.FDroidRepository
 import com.aurora.store.data.GitHubRepository
 import com.aurora.store.data.PageResult
@@ -36,7 +35,7 @@ import com.aurora.store.data.mapper.FDroidAppMapper
 import com.aurora.store.data.mapper.GitHubAppMapper
 import com.aurora.store.data.model.AppKey
 import com.aurora.store.data.model.CorusSearchApp
-import com.aurora.store.data.model.CorusSearchCategory
+import com.aurora.store.data.model.CorusTvCategory
 import com.aurora.store.data.model.FDroidApp
 import com.aurora.store.data.model.GitHubApp
 import com.aurora.store.data.model.SearchFilter
@@ -45,6 +44,7 @@ import com.aurora.store.data.paging.GenericPagingSource.Companion.manualPager
 import com.aurora.store.data.providers.AuthProvider
 import com.aurora.store.data.recommendation.CorusRecommendationRepository
 import com.aurora.store.data.recommendation.CorusUserSignalStore
+import com.aurora.store.data.tv.CorusCategoryCatalog
 import com.aurora.store.data.tv.CorusCuratedPlayRepository
 import com.aurora.store.data.tv.CorusTvCatalogPolicy
 import com.aurora.store.data.tv.CorusTvMode
@@ -93,13 +93,13 @@ class SearchViewModel @Inject constructor(
     private val _recommendedApps = MutableStateFlow<List<CorusSearchApp>>(emptyList())
     val recommendedApps = _recommendedApps.asStateFlow()
 
-    private val _categories = MutableStateFlow<List<CorusSearchCategory>>(emptyList())
+    private val _categories = MutableStateFlow<List<CorusTvCategory>>(emptyList())
     val categories = _categories.asStateFlow()
 
     private var discoveryJob: Job? = null
 
     init {
-        _categories.value = defaultSearchCategories()
+        _categories.value = CorusCategoryCatalog.default(context)
         loadRecentApps()
         fetchDiscovery()
     }
@@ -248,7 +248,11 @@ class SearchViewModel @Inject constructor(
         try {
             val appCategories = categoryHelper.getAllCategories(Category.Type.APPLICATION)
             val gameCategories = categoryHelper.getAllCategories(Category.Type.GAME)
-            _categories.value = buildSearchCategories(appCategories, gameCategories)
+            _categories.value = CorusCategoryCatalog.build(
+                context,
+                appCategories,
+                gameCategories
+            )
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: GooglePlayException.AuthException) {
@@ -257,74 +261,6 @@ class SearchViewModel @Inject constructor(
         } catch (exception: Exception) {
             Log.w(TAG, "Failed to load search categories", exception)
         }
-    }
-
-    private fun defaultSearchCategories(): List<CorusSearchCategory> = CATEGORY_SPECS.map { spec ->
-        CorusSearchCategory(
-            title = context.getString(spec.labelRes),
-            subtitle = context.getString(spec.type.subtitleRes()),
-            imageUrl = null,
-            iconRes = spec.iconRes,
-            category = null
-        )
-    }
-
-    private fun buildSearchCategories(
-        appCategories: List<Category>,
-        gameCategories: List<Category>
-    ): List<CorusSearchCategory> {
-        val usedTitles = mutableSetOf<String>()
-        val categories = CATEGORY_SPECS.map { spec ->
-            val preferred = when (spec.type) {
-                Category.Type.GAME -> gameCategories + appCategories
-                else -> appCategories + gameCategories
-            }
-            val match = preferred.firstOrNull { category ->
-                category.title.matchesAlias(spec.aliases) &&
-                    category.title.lowercase() !in usedTitles
-            }
-            if (match != null) usedTitles += match.title.lowercase()
-            CorusSearchCategory(
-                title = context.getString(spec.labelRes),
-                subtitle = context.getString((match?.type ?: spec.type).subtitleRes()),
-                imageUrl = match?.imageUrl?.takeIf { it.isNotBlank() },
-                iconRes = spec.iconRes,
-                category = match
-            )
-        }.toMutableList()
-
-        if (categories.size < CATEGORY_LIMIT) {
-            (appCategories + gameCategories)
-                .filter { it.imageUrl.isNotBlank() && it.title.lowercase() !in usedTitles }
-                .take(CATEGORY_LIMIT - categories.size)
-                .forEach { category ->
-                    usedTitles += category.title.lowercase()
-                    categories += CorusSearchCategory(
-                        title = category.title,
-                        subtitle = context.getString(category.type.subtitleRes()),
-                        imageUrl = category.imageUrl,
-                        iconRes = if (category.type == Category.Type.GAME) {
-                            R.drawable.ic_category_games
-                        } else {
-                            R.drawable.ic_apps
-                        },
-                        category = category
-                    )
-                }
-        }
-        return categories.take(CATEGORY_LIMIT)
-    }
-
-    private fun String.matchesAlias(aliases: List<String>): Boolean {
-        val normalized = lowercase()
-        return aliases.any { alias ->
-            normalized == alias || normalized.contains(alias)
-        }
-    }
-
-    private fun Category.Type.subtitleRes(): Int = when (this) {
-        Category.Type.GAME -> R.string.title_games
-        else -> R.string.title_apps
     }
 
     fun search(query: String) {
@@ -484,59 +420,5 @@ class SearchViewModel @Inject constructor(
     companion object {
         private const val RECENT_LIMIT = 8
         private const val RECOMMENDED_LIMIT = 4
-        private const val CATEGORY_LIMIT = 6
-
-        private data class CategorySpec(
-            val labelRes: Int,
-            val aliases: List<String>,
-            val type: Category.Type,
-            val iconRes: Int
-        )
-
-        private val CATEGORY_SPECS = listOf(
-            CategorySpec(
-                labelRes = R.string.corus_streaming_video,
-                aliases = listOf(
-                    "entertainment",
-                    "video players",
-                    "video players & editors",
-                    "movies & tv",
-                    "streaming",
-                    "video"
-                ),
-                type = Category.Type.APPLICATION,
-                iconRes = R.drawable.ic_category_video
-            ),
-            CategorySpec(
-                labelRes = R.string.corus_action_arcade,
-                aliases = listOf("action & adventure", "action", "adventure", "arcade"),
-                type = Category.Type.GAME,
-                iconRes = R.drawable.ic_category_games
-            ),
-            CategorySpec(
-                labelRes = R.string.corus_racing_sports,
-                aliases = listOf("racing", "sports"),
-                type = Category.Type.GAME,
-                iconRes = R.drawable.ic_category_racing
-            ),
-            CategorySpec(
-                labelRes = R.string.corus_music_podcasts,
-                aliases = listOf("music & audio", "music and audio", "music", "audio", "podcasts"),
-                type = Category.Type.APPLICATION,
-                iconRes = R.drawable.ic_category_music
-            ),
-            CategorySpec(
-                labelRes = R.string.corus_family_kids,
-                aliases = listOf("family & kids", "family", "kids", "education"),
-                type = Category.Type.GAME,
-                iconRes = R.drawable.ic_category_family
-            ),
-            CategorySpec(
-                labelRes = R.string.corus_tools_utilities,
-                aliases = listOf("tools & utilities", "tools", "utilities"),
-                type = Category.Type.APPLICATION,
-                iconRes = R.drawable.ic_category_tools
-            )
-        )
     }
 }

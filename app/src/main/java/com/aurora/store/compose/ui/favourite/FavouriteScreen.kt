@@ -204,7 +204,7 @@ private fun ScreenContent(
                 .fillMaxSize()
                 .widthIn(max = 1024.dp)
                 .padding(horizontal = CorusSpace.PageMargin)
-                .padding(bottom = CorusSpace.PageMargin + CorusSpace.NavbarClearance),
+                .padding(bottom = CorusSpace.PageMargin),
             verticalArrangement = Arrangement.spacedBy(CorusSpace.Section)
         ) {
             when {

@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import com.aurora.gplayapi.data.models.Category
 import com.aurora.store.CategoryStash
 import com.aurora.store.R
@@ -67,6 +68,8 @@ internal fun CategoriesContent(
     @Suppress("UNCHECKED_CAST")
     val categories = (state as? ViewState.Success<*>)?.data as? CategoryStash
     val list = categories?.get(categoryType)
+        ?.sortedBy { it.title.lowercase(Locale.getDefault()) }
+    val subtitleRes = if (pageType == 1) R.string.title_games else R.string.corus_tv_apps
 
     Column(
         modifier = Modifier
@@ -76,7 +79,7 @@ internal fun CategoriesContent(
     ) {
         CorusCatalogHeader(
             title = stringResource(R.string.corus_browse_categories),
-            subtitle = stringResource(R.string.corus_tv_apps)
+            subtitle = stringResource(subtitleRes)
         )
 
         LazyVerticalGrid(
@@ -107,7 +110,7 @@ internal fun CategoriesContent(
                     CorusCategoryTile(
                         label = category.title,
                         imageUrl = category.imageUrl,
-                        subtitle = stringResource(R.string.corus_tv_apps),
+                        subtitle = stringResource(subtitleRes),
                         onClick = { onCategoryClick(category) }
                     )
                 }

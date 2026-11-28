@@ -1,15 +1,15 @@
 {
   "feed_schema": "corus-update-1",
-  "version_name": "1.0.3",
-  "version_code": "80",
+  "version_name": "1.0.5",
+  "version_code": "82",
   "download_url": "",
   "release_page": "",
-  "icon_url": "https://raw.githubusercontent.com/Codesick-Labs/corus-store/v1.0.3/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+  "icon_url": "https://raw.githubusercontent.com/Codesick-Labs/corus-store/v1.0.5/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
   "sha1": "",
   "sha256": "",
-  "changelog": "On-device recommendation engine with ranked TV-safe rows from searches, installs, updates, downloads, favourites, and regional Play charts, plus personalization controls in Settings.",
+  "changelog": "Unified Home and Search category identity and results, fixed category fallback sorting, preferred video-player categories for Streaming & Video, moved the navbar into each page's scrollable content so it sits at the top of the page with its own space but no dark bar fill, scrolls away with the page instead of staying pinned to the screen, and has no hide/show animation, restored Home/Apps/Games/Updates pill containers and utility icon circles, removed the overlapping footer line, compacted the Search field, and aligned Updates with Notifications.",
   "size": "0",
   "last_commit": "",
-  "updated_on": "27 Nov 2026",
+  "updated_on": "28 Nov 2026",
   "timestamp": "0"
 }

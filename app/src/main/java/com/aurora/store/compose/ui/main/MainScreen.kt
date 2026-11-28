@@ -7,12 +7,9 @@ package com.aurora.store.compose.ui.main
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +30,6 @@ import com.aurora.store.compose.composable.CorusMainTopBar
 import com.aurora.store.compose.composable.TrackerUpdateWarningDialog
 import com.aurora.store.compose.composition.LocalNetworkStatus
 import com.aurora.store.compose.navigation.Destination
-import com.aurora.store.compose.theme.CorusSpace
 import com.aurora.store.compose.ui.apps.AppsGamesScreen
 import com.aurora.store.compose.ui.apps.HomeDiscoverContent
 import com.aurora.store.compose.ui.commons.MoreSheet
@@ -56,6 +52,7 @@ import com.aurora.store.viewmodel.category.CategoryViewModel
 import com.aurora.store.viewmodel.commons.MoreViewModel
 import com.aurora.store.viewmodel.home.HomeFavouritesViewModel
 import com.aurora.store.viewmodel.homestream.StreamViewModel
+import com.aurora.store.viewmodel.notifications.NotificationsViewModel
 import com.aurora.store.viewmodel.topchart.TopChartViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -84,6 +81,7 @@ fun MainScreen(
     mainViewModel: MainViewModel = hiltViewModel(),
     updatesViewModel: UpdatesViewModel = hiltViewModel(),
     moreViewModel: MoreViewModel = hiltViewModel(),
+    notificationsViewModel: NotificationsViewModel = hiltViewModel(),
     homeStreamViewModel: StreamViewModel = hiltViewModel(key = "stream_home"),
     homeCategoryViewModel: CategoryViewModel = hiltViewModel(key = "category_home"),
     homeAppChartViewModel: TopChartViewModel = hiltViewModel(key = "topChart_home_apps"),
@@ -97,6 +95,9 @@ fun MainScreen(
         initialValue = null
     )
     val updateCount = updates?.size ?: 0
+    val notificationCount by notificationsViewModel.unreadCount.collectAsStateWithLifecycle(
+        initialValue = 0
+    )
     val downloads by updatesViewModel.downloadsList.collectAsStateWithLifecycle()
     val accountPresentation by moreViewModel.accountPresentation.collectAsStateWithLifecycle()
     val favouriteApps by homeFavouritesViewModel.favourites.collectAsStateWithLifecycle()
@@ -168,146 +169,156 @@ fun MainScreen(
         )
     }
 
-    Scaffold(
-        topBar = {
-            CorusMainTopBar(
-                labels = MainTab.entries.map { stringResource(it.labelRes) },
-                selectedTabIndex = pagerState.currentPage,
-                updateCount = updateCount,
-                notificationCount = updateCount,
-                accountLabel = accountLabel,
-                accountAvatarUrl = accountPresentation.avatarUrl,
-                onSearch = { onNavigateTo(Destination.Search) },
-                onDownloads = { onNavigateTo(Destination.Downloads) },
-                onLibrary = { onNavigateTo(Destination.Installed) },
-                onNotifications = { onNavigateTo(Destination.Notifications) },
-                onMore = { showMoreSheet = true },
-                onTabClick = { index ->
-                    coroutineScope.launch { pagerState.animateScrollToPage(index) }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .padding(paddingValues)
-                .padding(bottom = CorusSpace.NavbarClearance)
-                .consumeWindowInsets(paddingValues)
-                .fillMaxSize()
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                userScrollEnabled = false,
-                beyondViewportPageCount = 0,
-                modifier = Modifier.fillMaxSize()
-            ) { page ->
-                // Off-screen pages would keep their focusable controls alive and fire
-                // catalog requests during launch. Compose only the selected TV tab.
-                if (page == pagerState.currentPage) {
-                    when (MainTab.entries[page]) {
-                        MainTab.HOME -> HomeDiscoverContent(
-                            streamViewModel = homeStreamViewModel,
-                            categoryViewModel = homeCategoryViewModel,
-                            appChartViewModel = homeAppChartViewModel,
-                            gameChartViewModel = homeGameChartViewModel,
-                            favourites = favouriteApps,
-                            onAppClick = { app ->
-                                onNavigateTo(
-                                    Destination.AppDetails(app.packageName, app.appSource())
-                                )
-                            },
-                            onHeaderClick = { cluster ->
-                                onNavigateTo(Destination.StreamBrowse(cluster))
-                            },
-                            onCategoryClick = { category ->
-                                onNavigateTo(Destination.CategoryBrowse(category))
-                            },
-                            onFavouritesClick = { onNavigateTo(Destination.Favourite) }
-                        )
+    // The navbar belongs to the page, not the screen: each tab renders this as the
+    // first item of its own scrollable content. It keeps its space, scrolls away with
+    // the page, and has no dark fill behind the controls.
+    val mainTopBar: @Composable () -> Unit = {
+        CorusMainTopBar(
+            labels = MainTab.entries.map { stringResource(it.labelRes) },
+            selectedTabIndex = pagerState.currentPage,
+            updateCount = updateCount,
+            notificationCount = notificationCount,
+            accountLabel = accountLabel,
+            accountAvatarUrl = accountPresentation.avatarUrl,
+            onSearch = { onNavigateTo(Destination.Search()) },
+            onDownloads = { onNavigateTo(Destination.Downloads) },
+            onLibrary = { onNavigateTo(Destination.Installed) },
+            onNotifications = { onNavigateTo(Destination.Notifications) },
+            onMore = { showMoreSheet = true },
+            onTabClick = { index ->
+                coroutineScope.launch { pagerState.animateScrollToPage(index) }
+            }
+        )
+    }
 
-                        MainTab.APPS -> AppsGamesScreen(
-                            pageType = 0,
-                            onNavigateTo = ::handleNavigation
-                        )
-                        MainTab.GAMES -> AppsGamesScreen(
-                            pageType = 1,
-                            onNavigateTo = ::handleNavigation
-                        )
-                        MainTab.UPDATES -> {
-                            fun performUpdate(update: Update) {
-                                if (update.fileList.requiresObbDir() &&
+    Box(modifier = Modifier.fillMaxSize()) {
+        HorizontalPager(
+            state = pagerState,
+            userScrollEnabled = false,
+            beyondViewportPageCount = 0,
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
+            // Off-screen pages would keep their focusable controls alive and fire
+            // catalog requests during launch. Compose only the selected TV tab.
+            if (page == pagerState.currentPage) {
+                when (MainTab.entries[page]) {
+                    MainTab.HOME -> HomeDiscoverContent(
+                        header = mainTopBar,
+                        streamViewModel = homeStreamViewModel,
+                        categoryViewModel = homeCategoryViewModel,
+                        appChartViewModel = homeAppChartViewModel,
+                        gameChartViewModel = homeGameChartViewModel,
+                        favourites = favouriteApps,
+                        onAppClick = { app ->
+                            onNavigateTo(
+                                Destination.AppDetails(app.packageName, app.appSource())
+                            )
+                        },
+                        onHeaderClick = { cluster ->
+                            onNavigateTo(Destination.StreamBrowse(cluster))
+                        },
+                        onCategoryClick = { category ->
+                            val playCategory = category.category
+                            if (playCategory != null && playCategory.browseUrl.isNotBlank()) {
+                                onNavigateTo(
+                                    Destination.CategoryBrowse(
+                                        category = playCategory,
+                                        title = category.title,
+                                        key = category.key
+                                    )
+                                )
+                            } else {
+                                onNavigateTo(Destination.Search(category.title))
+                            }
+                        },
+                        onFavouritesClick = { onNavigateTo(Destination.Favourite) }
+                    )
+
+                    MainTab.APPS -> AppsGamesScreen(
+                        pageType = 0,
+                        header = mainTopBar,
+                        onNavigateTo = ::handleNavigation
+                    )
+                    MainTab.GAMES -> AppsGamesScreen(
+                        pageType = 1,
+                        header = mainTopBar,
+                        onNavigateTo = ::handleNavigation
+                    )
+                    MainTab.UPDATES -> {
+                        fun performUpdate(update: Update) {
+                            if (update.fileList.requiresObbDir() &&
+                                !isGranted(context, PermissionType.STORAGE_MANAGER)
+                            ) {
+                                checkingJobs.remove(update.key)
+                                onNavigateTo(
+                                    Destination.PermissionRationale(
+                                        setOf(PermissionType.STORAGE_MANAGER)
+                                    )
+                                )
+                            } else {
+                                updatesViewModel.download(update)
+                            }
+                        }
+
+                        UpdatesScreen(
+                            viewModel = updatesViewModel,
+                            header = mainTopBar,
+                            onNavigateTo = ::handleNavigation,
+                            onRequestUpdate = { update ->
+                                if (!Preferences.getBoolean(
+                                        context,
+                                        PREFERENCE_UPDATES_WARN_TRACKERS,
+                                        false
+                                    )
+                                ) {
+                                    performUpdate(update)
+                                } else {
+                                    val job = coroutineScope.launch {
+                                        val installedVc = PackageUtil.getInstalledVersionCode(
+                                            context,
+                                            update.packageName
+                                        )
+                                        val trackers = updatesViewModel.getNewTrackers(
+                                            update.packageName,
+                                            installedVc
+                                        )
+                                        if (trackers.isEmpty()) {
+                                            performUpdate(update)
+                                        } else {
+                                            trackerWarning = update to trackers
+                                        }
+                                    }
+                                    checkingJobs[update.key] = job
+                                }
+                            },
+                            onRequestUpdateAll = { selectedUpdates ->
+                                val needsObb = selectedUpdates.any {
+                                    it.fileList.requiresObbDir()
+                                }
+                                if (needsObb &&
                                     !isGranted(context, PermissionType.STORAGE_MANAGER)
                                 ) {
-                                    checkingJobs.remove(update.key)
                                     onNavigateTo(
                                         Destination.PermissionRationale(
                                             setOf(PermissionType.STORAGE_MANAGER)
                                         )
                                     )
                                 } else {
-                                    updatesViewModel.download(update)
+                                    updatesViewModel.downloadAll(selectedUpdates)
                                 }
-                            }
-
-                            UpdatesScreen(
-                                viewModel = updatesViewModel,
-                                onNavigateTo = ::handleNavigation,
-                                onRequestUpdate = { update ->
-                                    if (!Preferences.getBoolean(
-                                            context,
-                                            PREFERENCE_UPDATES_WARN_TRACKERS,
-                                            false
-                                        )
-                                    ) {
-                                        performUpdate(update)
-                                    } else {
-                                        val job = coroutineScope.launch {
-                                            val installedVc = PackageUtil.getInstalledVersionCode(
-                                                context,
-                                                update.packageName
-                                            )
-                                            val trackers = updatesViewModel.getNewTrackers(
-                                                update.packageName,
-                                                installedVc
-                                            )
-                                            if (trackers.isEmpty()) {
-                                                performUpdate(update)
-                                            } else {
-                                                trackerWarning = update to trackers
-                                            }
-                                        }
-                                        checkingJobs[update.key] = job
-                                    }
-                                },
-                                onRequestUpdateAll = { selectedUpdates ->
-                                    val needsObb = selectedUpdates.any {
-                                        it.fileList.requiresObbDir()
-                                    }
-                                    if (needsObb &&
-                                        !isGranted(context, PermissionType.STORAGE_MANAGER)
-                                    ) {
-                                        onNavigateTo(
-                                            Destination.PermissionRationale(
-                                                setOf(PermissionType.STORAGE_MANAGER)
-                                            )
-                                        )
-                                    } else {
-                                        updatesViewModel.downloadAll(selectedUpdates)
-                                    }
-                                },
-                                onCancelUpdate = { packageName, source ->
-                                    val key = AppKey(packageName, source).value
-                                    if (downloads.any { it.key == key && !it.isFinished }) {
-                                        checkingJobs.remove(key)
-                                        updatesViewModel.cancelDownload(packageName, source)
-                                    } else {
-                                        checkingJobs.remove(key)?.cancel()
-                                    }
-                                },
-                                onCancelAll = { updatesViewModel.cancelAll() },
-                                checkingPackages = checkingJobs.keys
-                            )
-                        }
+                            },
+                            onCancelUpdate = { packageName, source ->
+                                val key = AppKey(packageName, source).value
+                                if (downloads.any { it.key == key && !it.isFinished }) {
+                                    checkingJobs.remove(key)
+                                    updatesViewModel.cancelDownload(packageName, source)
+                                } else {
+                                    checkingJobs.remove(key)?.cancel()
+                                }
+                            },
+                            onCancelAll = { updatesViewModel.cancelAll() },
+                            checkingPackages = checkingJobs.keys
+                        )
                     }
                 }
             }

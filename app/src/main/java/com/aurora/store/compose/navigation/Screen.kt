@@ -40,7 +40,7 @@ sealed class Screen : NavKey, Parcelable {
     ) : Screen()
 
     @Serializable
-    data object Search : Screen()
+    data class Search(val initialQuery: String? = null) : Screen()
 
     @Serializable
     data class PermissionRationale(val requiredPermissions: Set<PermissionType>) : Screen()
@@ -82,7 +82,11 @@ sealed class Screen : NavKey, Parcelable {
     data class ExpandedStreamBrowse(val title: String, val browseUrl: String) : Screen()
 
     @Serializable
-    data class CategoryBrowse(val title: String, val browseUrl: String) : Screen()
+    data class CategoryBrowse(
+        val title: String,
+        val categoryKey: String,
+        val browseUrl: String
+    ) : Screen()
 
     @Serializable
     data object Settings : Screen()

@@ -36,6 +36,7 @@ import com.aurora.extensions.toast
 import com.aurora.store.AuroraApp
 import com.aurora.store.ComposeActivity
 import com.aurora.store.R
+import com.aurora.store.compose.composition.LocalTopBarVisibility
 import com.aurora.store.compose.ui.about.AboutScreen
 import com.aurora.store.compose.ui.accounts.AccountsScreen
 import com.aurora.store.compose.ui.accounts.GoogleSignInScreen
@@ -114,6 +115,12 @@ fun NavDisplay(startDestination: NavKey) {
     val backstack = rememberNavBackStack(startDestination)
     val context = LocalContext.current
     val authViewModel: AuthViewModel = hiltViewModel()
+    val topBarVisibility = LocalTopBarVisibility.current
+
+    // Navigation must never inherit a collapsed bar from the previous screen.
+    LaunchedEffect(backstack.lastOrNull()) {
+        topBarVisibility.show()
+    }
 
     // Session verification now runs behind the TV shell instead of on a Splash screen.
     BackgroundAuthInitializer(viewModel = authViewModel)
@@ -187,7 +194,11 @@ fun NavDisplay(startDestination: NavKey) {
             )
 
             is Destination.CategoryBrowse -> backstack.add(
-                Screen.CategoryBrowse(destination.category.title, destination.category.browseUrl)
+                Screen.CategoryBrowse(
+                    title = destination.title,
+                    categoryKey = destination.key,
+                    browseUrl = destination.category.browseUrl
+                )
             )
 
             is Destination.PermissionRationale -> backstack.add(
@@ -201,7 +212,7 @@ fun NavDisplay(startDestination: NavKey) {
             is Destination.AppUpdate -> Unit
             is Destination.StreamBrowse -> backstack.add(Screen.StreamBrowse(destination.cluster))
 
-            Destination.Search -> backstack.add(Screen.Search)
+            is Destination.Search -> backstack.add(Screen.Search(destination.initialQuery))
             Destination.Downloads -> backstack.add(Screen.Downloads)
             Destination.Notifications -> backstack.add(Screen.Notifications)
             Destination.Accounts -> backstack.add(Screen.Accounts)
@@ -300,6 +311,7 @@ fun NavDisplay(startDestination: NavKey) {
             entry<Screen.CategoryBrowse> { screen ->
                 CategoryBrowseScreen(
                     title = screen.title,
+                    categoryKey = screen.categoryKey,
                     browseUrl = screen.browseUrl,
                     onNavigateTo = ::navigate
                 )
@@ -324,7 +336,7 @@ fun NavDisplay(startDestination: NavKey) {
                             slideOutVertically(navSlideSpec) { it }
                     }
                 }
-            ) { SearchScreen(onNavigateTo = ::navigate) }
+            ) { screen -> SearchScreen(initialQuery = screen.initialQuery, onNavigateTo = ::navigate) }
 
             // Kept only for old external parcels that still name the Splash screen.
             // It immediately resolves to Home/details; there is no verification UI.

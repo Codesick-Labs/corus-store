@@ -9,6 +9,7 @@
 
 package com.aurora.store.data.tv
 
+import com.aurora.gplayapi.BrowseResponse
 import com.aurora.gplayapi.ResponseWrapper
 import com.aurora.gplayapi.data.models.StreamBundle
 import com.aurora.gplayapi.data.models.StreamCluster
@@ -68,7 +69,6 @@ class CorusCategoryStreamHelper @Inject constructor(
 
         val mainPayload = wrapper.hasPayload()
         val mainList = mainPayload && wrapper.payload.hasListResponse()
-        val mainBrowse = mainPayload && wrapper.payload.hasBrowseResponse()
         val prefetch = wrapper.hasPreFetch()
         val prefetchResponse = prefetch && wrapper.preFetch.hasResponse()
         val prefetchPayload = prefetchResponse && wrapper.preFetch.response.hasPayload()
@@ -82,23 +82,36 @@ class CorusCategoryStreamHelper @Inject constructor(
             bundles += delegate.getStreamBundle(id, wrapper.preFetch.response.payload.listResponse)
         }
 
-        if (mainBrowse) {
-            val browse = wrapper.payload.browseResponse
-            val contentsUrl = if (browse.hasContentsUrl()) browse.contentsUrl else null
-            val tabUrl = if (browse.hasBrowseTab() && browse.browseTab.hasListUrl()) {
-                browse.browseTab.listUrl
-            } else {
-                null
-            }
-            val followUrl = listOfNotNull(contentsUrl, tabUrl)
-                .firstOrNull { it.isNotBlank() && it != sourceUrl && !visited.contains(it) }
-
-            if (followUrl != null) {
-                bundles += fetchInternal(followUrl, visited)
-            }
+        // Play can place the category contents link in either payload. Following only
+        // the main one silently lost the second half of several category grids.
+        if (mainPayload && wrapper.payload.hasBrowseResponse()) {
+            bundles += followBrowse(wrapper.payload.browseResponse, sourceUrl, visited)
+        }
+        if (prefetchPayload && wrapper.preFetch.response.payload.hasBrowseResponse()) {
+            bundles += followBrowse(
+                wrapper.preFetch.response.payload.browseResponse,
+                sourceUrl,
+                visited
+            )
         }
 
         return mergeBundles(id, bundles)
+    }
+
+    private fun followBrowse(
+        browse: BrowseResponse,
+        sourceUrl: String,
+        visited: MutableSet<String>
+    ): List<StreamBundle> {
+        val contentsUrl = if (browse.hasContentsUrl()) browse.contentsUrl else null
+        val tabUrl = if (browse.hasBrowseTab() && browse.browseTab.hasListUrl()) {
+            browse.browseTab.listUrl
+        } else {
+            null
+        }
+        val followUrl = listOfNotNull(contentsUrl, tabUrl)
+            .firstOrNull { it.isNotBlank() && it != sourceUrl && !visited.contains(it) }
+        return if (followUrl != null) listOf(fetchInternal(followUrl, visited)) else emptyList()
     }
 
     private fun mergeBundles(id: Int, bundles: List<StreamBundle>): StreamBundle {

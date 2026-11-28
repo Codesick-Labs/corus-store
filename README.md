@@ -8,7 +8,7 @@ Released by [Codesick Labs](https://github.com/Codesick-Labs).
 
 **First public release: Corus Store 1.0** — version code `77`, tag `v1.0`.
 
-**Current patch: Corus Store 1.0.3** — version code `80`, tag `v1.0.3`.
+**Current patch: Corus Store 1.0.5** — version code `82`, tag `v1.0.5`.
 
 Corus Store is a native Android TV catalog client with a remote-first interface for the living room.
 It brings browsing, search, app details, updates, downloads, and one-tap installs into a clean
@@ -54,6 +54,37 @@ are used in Corus-owned chrome.
 - Added ranked TV-safe rows: recommended, because you searched, and popular in your region.
 - Added a personalization toggle and local signal clearing in Settings.
 - Regional charts use locale/account region; no location permission or profile upload is used.
+
+### What's new in 1.0.4
+
+- Added GitHub provenance/release information in the app.
+- Centralized navbar/system-bar clearance so content does not sit under TV chrome.
+
+### What's new in 1.0.5
+
+- Home and Search now share one six-category Corus catalog. The canonical Corus label and
+  category key survive navigation, so `Streaming & Video` no longer becomes Play's
+  `Entertainment` and `Action & Arcade` no longer becomes `Action` on the category page.
+- Category matching follows catalog alias priority instead of Play's response order, so
+  `Streaming & Video` binds to Play's video-player category when available instead of the
+  broader `Entertainment` bucket that returned almost no TV apps.
+- Category pages keep category-scoped Play listings that lack detailed metadata as secondary
+  entries, then rank by category relevance, explicit TV support, installs, rating, and name.
+  This fixes one-app and empty category grids without claiming Play certification.
+- Search uses a compact field and lighter surface so the header no longer renders as a
+  full-width dark strip on the TV navbar.
+- The main navbar is the first item of each page's scrollable content. It keeps its own space
+  and scrolls away with the page instead of staying pinned to the screen. Scroll back to the
+  top to switch tabs; there is no hide/show animation.
+- Navbar controls have no dark bar behind them. The full-width bar fill and account pill fill
+  were removed; the Home/Apps/Games/Updates pill containers and utility icon circles remain.
+  Selection and focus are shown with text colour and the 2 dp focus ring.
+- The Home/Search navbar keeps page content below it, so nothing slides under the controls,
+  while the bar itself has no dark fill behind it.
+- The extra 16 dp bottom clearance was removed, and the system navigation bar is transparent
+  (hidden on TV), so there is no overlapping dark line at the footer.
+- Notifications, the Updates tab, and the navbar badge now use the same filtered update
+  source. Notification read state is persisted locally instead of being lost on navigation.
 
 ## Sign-in requirements
 
@@ -101,7 +132,7 @@ More screens: [Search](fastlane/metadata/android/en-US/images/tvScreenshots/05-s
 | Kotlin package | `com.aurora.store` |
 | Minimum SDK | 23 |
 | Target SDK | 30 |
-| Version | `1.0.3` (80) |
+| Version | `1.0.5` (82) |
 | Build variant | `vanilla` |
 | Debug application ID | `com.corus.store.debug` |
 
@@ -124,14 +155,14 @@ violations; new work is expected to add none.
 
 ## Install
 
-Download `CorusStore-1.0.3-vanilla.apk` from the
-[v1.0.3 release](https://github.com/Codesick-Labs/corus-store/releases/tag/v1.0.3), allow
+Download `CorusStore-1.0.5-vanilla.apk` from the
+[v1.0.5 release](https://github.com/Codesick-Labs/corus-store/releases/tag/v1.0.5), allow
 installation from the source you are using, and install it on your Android TV device.
 
 For manual installation with `adb`:
 
 ```powershell
-adb install -r CorusStore-1.0.3-vanilla.apk
+adb install -r CorusStore-1.0.5-vanilla.apk
 ```
 
 The release asset is signed with the configured Codesick Labs key when release secrets are present.

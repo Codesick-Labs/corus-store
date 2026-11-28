@@ -1,6 +1,6 @@
 /*
  * Corus Store TV frontend — Corus Notifications screen.
- * Notification read state is local UI state only; no backend state is modified.
+ * Read state is persisted locally by CorusNotificationReadStore; no backend state is modified.
  */
 
 package com.aurora.store.compose.ui.notifications
@@ -23,8 +23,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +57,7 @@ fun NotificationsScreen(
     viewModel: NotificationsViewModel = hiltViewModel()
 ) {
     val feed by viewModel.notifications.collectAsStateWithLifecycle(initialValue = emptyList())
-    var readIds by remember { mutableStateOf(emptySet<String>()) }
+    val readIds by viewModel.readIds.collectAsStateWithLifecycle(initialValue = emptySet())
     val unread = feed.filterNot { it.id in readIds }
 
     Scaffold(
@@ -73,7 +71,7 @@ fun NotificationsScreen(
                     stringResource(R.string.notifications_mark_all_read)
                 },
                 onBack = { onNavigateTo(Destination.Main(initialTab = -1)) },
-                onAction = { readIds = feed.map { it.id }.toSet() }
+                onAction = { viewModel.markAllRead(feed.map { it.id }) }
             )
         }
     ) { paddingValues ->
@@ -138,7 +136,7 @@ fun NotificationsScreen(
                                 actionLabel = notification.actionLabel,
                                 unread = notification.id !in readIds,
                                 onClick = {
-                                    readIds = readIds + notification.id
+                                    viewModel.markRead(notification.id)
                                     onNavigateTo(notification.destination)
                                 }
                             )

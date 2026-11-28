@@ -50,6 +50,7 @@
     <string name="corus_tv_signals_missing" translatable="false">"Unknown"</string>
     <string name="corus_tv_apps" translatable="false">"TV apps &amp; games"</string>
     <string name="corus_browse_categories" translatable="false">"Browse categories"</string>
+    <string name="corus_show_navigation" translatable="false">"Show navigation"</string>
     <string name="corus_select_app" translatable="false">"Select an app to see its details"</string>
     <string name="corus_install_title" translatable="false">"Install %1$s?"</string>
     <string name="corus_install_message" translatable="false">"Corus will download and install this app on your device."</string>

@@ -51,11 +51,17 @@ class CategoryViewModel @Inject constructor(
 
     private fun contract(): CategoryContract = categoryHelper
 
-    fun getCategoryList(type: Category.Type) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val categories = getCategories(type)
+    fun getCategoryList(type: Category.Type) = loadCategories(listOf(type))
 
-            if (categories.isNotEmpty()) {
+    /** Home and Search need both application and game categories from one catalog call. */
+    fun getCategoryLists() = loadCategories(
+        listOf(Category.Type.APPLICATION, Category.Type.GAME)
+    )
+
+    private fun loadCategories(types: List<Category.Type>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val pending = types.filter { stash[it].isNullOrEmpty() }
+            if (pending.isEmpty()) {
                 liveData.postValue(ViewState.Success(stash))
                 return@launch
             }
@@ -63,7 +69,9 @@ class CategoryViewModel @Inject constructor(
             liveData.postValue(ViewState.Loading)
 
             try {
-                stash[type] = contract().getAllCategories(type)
+                pending.forEach { type ->
+                    stash[type] = contract().getAllCategories(type)
+                }
                 liveData.postValue(ViewState.Success(stash))
             } catch (exception: GooglePlayException.AuthException) {
                 Log.w(TAG, "Categories fetch returned ${exception.code}, redirecting to Splash")
@@ -73,9 +81,5 @@ class CategoryViewModel @Inject constructor(
                 liveData.postValue(ViewState.Error(exception.message))
             }
         }
-    }
-
-    private fun getCategories(type: Category.Type): List<Category> = stash.getOrPut(type) {
-        mutableListOf()
     }
 }

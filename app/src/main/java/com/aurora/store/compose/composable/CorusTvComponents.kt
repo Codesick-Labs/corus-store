@@ -90,7 +90,8 @@ import com.aurora.store.compose.theme.CorusType
 /** Corus dimensions kept as aliases for existing call sites. */
 object CorusTv {
     val ScreenPadding = CorusSpace.PageMargin
-    val TopBarHeight = 72.dp
+    // 16 dp top + 44 dp tallest control + 16 dp bottom, matching the unanimated bar.
+    val TopBarHeight = 76.dp
     val TabRowHeight = 44.dp
     val SearchHeight = CorusSize.SearchHeight
     val TopSearchHeight = CorusSize.SearchHeight
@@ -234,13 +235,11 @@ fun CorusTopTab(
     onClick: () -> Unit = {}
 ) {
     var focused by remember { mutableStateOf(false) }
-    val background = if (selected) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        Color.Transparent
-    }
+    // Each primary tab gets its own pill container, matching the utility icon circles.
+    // There is still no full-width dark bar behind the navbar; selection and focus use
+    // text colour and the 2 dp ring.
     val content = if (selected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
+        CorusPalette.PaleBlue
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -251,7 +250,7 @@ fun CorusTopTab(
             .corusFocusSurface(
                 focused = focused,
                 shape = FullShape,
-                containerColor = background
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             )
             .corusTvClickable(onClick = onClick)
             .focusable()
@@ -404,7 +403,7 @@ fun CorusAccountPill(
             .corusFocusSurface(
                 focused = focused,
                 shape = FullShape,
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
+                containerColor = Color.Transparent
             )
             .corusTvClickable(onClick = onClick)
             .focusable()
@@ -583,8 +582,12 @@ fun CorusIconAction(
 }
 
 /**
- * Exact Corus TV shell header: 48 dp side margins, 32 dp top, 24 dp bottom,
- * brand, four-pill primary nav, utility icon actions and the account pill.
+ * Corus TV shell header: brand, four-pill primary nav, utility icon actions and
+ * the account pill.
+ *
+ * The bar is rendered as the first item of the page's scrollable content: it keeps its
+ * own space, scrolls away with the page instead of staying pinned to the screen, and
+ * draws no dark fill behind the controls. There is no scroll hide/show animation.
  */
 @Composable
 fun CorusMainTopBar(
@@ -611,75 +614,75 @@ fun CorusMainTopBar(
         )
     }
 
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(
-                start = CorusSpace.PageMargin,
-                end = CorusSpace.PageMargin,
-                top = CorusSpace.GutterMD,
-                bottom = CorusSpace.GutterMD
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start
+            .height(CorusTv.TopBarHeight)
     ) {
-        CorusBrandLockup()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = CorusSpace.PageMargin,
+                        end = CorusSpace.PageMargin,
+                        top = CorusSpace.GutterMD,
+                        bottom = CorusSpace.GutterMD
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start
+            ) {
+                CorusBrandLockup()
 
-        Spacer(modifier = Modifier.width(CorusSpace.GutterLG))
+                Spacer(modifier = Modifier.width(CorusSpace.GutterLG))
 
-        Row(
-            modifier = Modifier
-                .background(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = FullShape
-                )
-                .padding(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterXS)
-        ) {
-            navLabels.forEachIndexed { index, label ->
-                CorusTopTab(
-                    label = label,
-                    selected = index == selectedTabIndex,
-                    onClick = { onTabClick(index) }
-                )
+                Row(
+                    modifier = Modifier.padding(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterXS)
+                ) {
+                    navLabels.forEachIndexed { index, label ->
+                        CorusTopTab(
+                            label = label,
+                            selected = index == selectedTabIndex,
+                            onClick = { onTabClick(index) }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
+                ) {
+                    CorusIconAction(
+                        iconRes = R.drawable.ic_round_search,
+                        labelRes = R.string.action_search,
+                        onClick = onSearch
+                    )
+                    CorusIconAction(
+                        iconRes = R.drawable.ic_download_manager,
+                        labelRes = R.string.title_download_manager,
+                        onClick = onDownloads
+                    )
+                    CorusIconAction(
+                        iconRes = R.drawable.ic_apps,
+                        labelRes = R.string.title_library,
+                        onClick = onLibrary
+                    )
+                    CorusIconAction(
+                        iconRes = R.drawable.ic_notifications_bell,
+                        labelRes = R.string.title_notifications,
+                        badgeCount = notificationCount,
+                        onClick = onNotifications
+                    )
+                    CorusAccountPill(
+                        label = accountLabel,
+                        avatarUrl = accountAvatarUrl,
+                        onClick = onMore
+                    )
+                }
             }
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
-        ) {
-            CorusIconAction(
-                iconRes = R.drawable.ic_round_search,
-                labelRes = R.string.action_search,
-                onClick = onSearch
-            )
-            CorusIconAction(
-                iconRes = R.drawable.ic_download_manager,
-                labelRes = R.string.title_download_manager,
-                onClick = onDownloads
-            )
-            CorusIconAction(
-                iconRes = R.drawable.ic_apps,
-                labelRes = R.string.title_library,
-                onClick = onLibrary
-            )
-            CorusIconAction(
-                iconRes = R.drawable.ic_notifications_bell,
-                labelRes = R.string.title_notifications,
-                badgeCount = notificationCount,
-                onClick = onNotifications
-            )
-            CorusAccountPill(
-                label = accountLabel,
-                avatarUrl = accountAvatarUrl,
-                onClick = onMore
-            )
-        }
     }
 }
 
@@ -699,12 +702,7 @@ fun CorusTabRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
-            modifier = Modifier
-                .background(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = FullShape
-                )
-                .padding(6.dp),
+            modifier = Modifier.padding(6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterXS)
         ) {
@@ -886,11 +884,12 @@ fun CorusCategoryChip(
 }
 
 /**
- * Corus category card from the search/categories screen.
+ * Compact Corus category card from the search/categories screen.
  *
- * Play's category artwork is often a tiny, low-resolution icon. Cropping it into
- * a square looked poor on a 10-foot screen, so the artwork is now only a soft
- * blurred backdrop. The crisp, label-specific vector stays in the foreground.
+ * Play's category artwork is often a tiny, low-resolution icon, so it is only a
+ * soft blurred backdrop. The crisp, label-specific vector and title stay in the
+ * foreground. The horizontal layout keeps six categories to a slim two-row band
+ * instead of pushing the app grid off the STB screen.
  */
 @Composable
 fun CorusCategoryTile(
@@ -909,7 +908,7 @@ fun CorusCategoryTile(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(132.dp)
+            .height(CorusSize.CategoryTileHeight)
             .corusFocusSurface(
                 focused = focused,
                 shape = CardShape,
@@ -949,15 +948,19 @@ fun CorusCategoryTile(
                 )
         )
 
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(CorusSpace.GutterMD),
-            verticalArrangement = Arrangement.SpaceBetween
+                .padding(
+                    horizontal = CorusSpace.GutterMD,
+                    vertical = CorusSpace.GutterSM
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
         ) {
             Box(
                 modifier = Modifier
-                    .requiredSize(52.dp)
+                    .requiredSize(CorusSize.CategoryTileIconSize)
                     .clip(ImageShape)
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
@@ -966,10 +969,10 @@ fun CorusCategoryTile(
                     painter = painterResource(iconRes),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.requiredSize(28.dp)
+                    modifier = Modifier.requiredSize(CorusSize.CategoryTileIcon)
                 )
             }
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = label,
                     style = CorusType.TitleMd,

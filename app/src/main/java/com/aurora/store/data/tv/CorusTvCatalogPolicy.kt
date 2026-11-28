@@ -109,15 +109,16 @@ object CorusTvCatalogPolicy {
         }.joinToString(" ").lowercase()
         val fingerprint = 31 * metadata.hashCode() +
             31 * app.permissions.hashCode() + app.targetSdk + mode.hashCode()
-        eligibilityCache[app.packageName]?.let { cached ->
+        val cacheKey = supportKey(app.packageName, mode)
+        eligibilityCache[cacheKey]?.let { cached ->
             if (cached.fingerprint == fingerprint) return cached.result
         }
 
         if (app.permissions.any { it in mobileOnlyPermissions }) {
-            return cache(app, fingerprint, false, CorusTvEligibility.MOBILE_ONLY_PERMISSION)
+            return cache(cacheKey, fingerprint, false, CorusTvEligibility.MOBILE_ONLY_PERMISSION)
         }
         if (mobileOnlyPhrases.any { phrase -> metadata.contains(phrase) }) {
-            return cache(app, fingerprint, false, CorusTvEligibility.MOBILE_ONLY_DESCRIPTION)
+            return cache(cacheKey, fingerprint, false, CorusTvEligibility.MOBILE_ONLY_DESCRIPTION)
         }
         // Prefer explicit listing, tags, or device compatibility signals.
         val hasTvMetadata = tvPositivePhrases.any { phrase -> metadata.contains(phrase) } ||
@@ -154,7 +155,7 @@ object CorusTvCatalogPolicy {
 
         if (explicitSupport) {
             supportedPackageNames.add(supportKey(app.packageName, mode))
-            return cache(app, fingerprint, true, CorusTvEligibility.SUPPORTED)
+            return cache(cacheKey, fingerprint, true, CorusTvEligibility.SUPPORTED)
         }
 
         // The Play stream endpoint is already scoped by the active device profile, but its
@@ -169,9 +170,9 @@ object CorusTvCatalogPolicy {
             CorusTvMode.ANY -> isGame || tvRelevantCategories.any(category::contains)
         }
         return if (likelyByCategory) {
-            cache(app, fingerprint, true, CorusTvEligibility.LIKELY_TV_CATEGORY)
+            cache(cacheKey, fingerprint, true, CorusTvEligibility.LIKELY_TV_CATEGORY)
         } else {
-            cache(app, fingerprint, false, CorusTvEligibility.UNSUPPORTED_DEVICE)
+            cache(cacheKey, fingerprint, false, CorusTvEligibility.UNSUPPORTED_DEVICE)
         }
     }
 
@@ -218,12 +219,12 @@ object CorusTvCatalogPolicy {
     private fun supportKey(packageName: String, mode: CorusTvMode): String = "$packageName|$mode"
 
     private fun cache(
-        app: App,
+        cacheKey: String,
         fingerprint: Int,
         supported: Boolean,
         reason: String
     ): CorusTvEligibility = CorusTvEligibility(supported, reason).also { result ->
-        eligibilityCache[app.packageName] = CachedEligibility(fingerprint, result)
+        eligibilityCache[cacheKey] = CachedEligibility(fingerprint, result)
     }
 
     fun filterBundle(bundle: StreamBundle, mode: CorusTvMode): StreamBundle {

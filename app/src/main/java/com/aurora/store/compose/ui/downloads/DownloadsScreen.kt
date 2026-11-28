@@ -193,7 +193,7 @@ private fun ScreenContent(
                     .widthIn(max = CorusSize.ContentMaxWidth)
                     .fillMaxSize()
                     .padding(horizontal = CorusSpace.PageMargin)
-                    .padding(bottom = CorusSpace.PageMargin + CorusSpace.NavbarClearance),
+                    .padding(bottom = CorusSpace.PageMargin),
                 verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterLG)
             ) {
                 CorusStorageCard(

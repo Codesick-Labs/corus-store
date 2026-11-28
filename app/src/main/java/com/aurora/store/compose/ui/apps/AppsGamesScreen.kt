@@ -99,6 +99,7 @@ private fun matchesFilter(app: App, filter: String): Boolean {
 @Suppress("UNUSED_PARAMETER")
 fun AppsGamesScreen(
     pageType: Int,
+    header: @Composable () -> Unit = {},
     streamViewModel: StreamViewModel = hiltViewModel(key = "stream_$pageType"),
     topChartViewModel: TopChartViewModel = hiltViewModel(key = "topChart_$pageType"),
     categoryViewModel: CategoryViewModel = hiltViewModel(key = "category_$pageType"),
@@ -197,6 +198,10 @@ fun AppsGamesScreen(
             CorusSpace.Section
         )
     ) {
+        item(key = "main_top_bar") {
+            header()
+        }
+
         item(key = "catalog_header") {
             CorusCatalogHeader(
                 title = stringResource(

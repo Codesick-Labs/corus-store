@@ -19,12 +19,13 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -102,7 +103,7 @@ import com.aurora.store.compose.ui.voice.VoiceSearchOverlay
 import com.aurora.store.data.model.AppKey
 import com.aurora.store.data.model.AppSource
 import com.aurora.store.data.model.CorusSearchApp
-import com.aurora.store.data.model.CorusSearchCategory
+import com.aurora.store.data.model.CorusTvCategory
 import com.aurora.store.data.model.SearchFilter
 import com.aurora.store.data.model.appSource
 import com.aurora.store.viewmodel.commons.MoreViewModel
@@ -114,8 +115,11 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 
+private const val CATEGORY_COLUMNS = 3
+
 @Composable
 fun SearchScreen(
+    initialQuery: String? = null,
     viewModel: SearchViewModel = hiltViewModel(),
     moreViewModel: MoreViewModel = hiltViewModel(),
     onNavigateTo: (Destination) -> Unit = {}
@@ -165,6 +169,7 @@ fun SearchScreen(
     }
 
     ScreenContent(
+        initialQuery = initialQuery,
         suggestions = suggestions,
         results = results,
         fdroidResults = fdroidResults,
@@ -187,13 +192,14 @@ fun SearchScreen(
 @Composable
 @OptIn(FlowPreview::class)
 private fun ScreenContent(
+    initialQuery: String? = null,
     suggestions: List<SearchSuggestEntry> = emptyList(),
     results: LazyPagingItems<App> = emptyPagingItems(),
     fdroidResults: List<App> = emptyList(),
     githubResults: List<App> = emptyList(),
     recentApps: List<CorusSearchApp> = emptyList(),
     recommendedApps: List<CorusSearchApp> = emptyList(),
-    categories: List<CorusSearchCategory> = emptyList(),
+    categories: List<CorusTvCategory> = emptyList(),
     onFetchSuggestions: (String) -> Unit = {},
     onSearch: (String) -> Unit = {},
     onFilter: (filter: SearchFilter) -> Unit = {},
@@ -204,10 +210,19 @@ private fun ScreenContent(
     accountAvatarUrl: String? = null,
     onMore: () -> Unit = {}
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var isSearching by rememberSaveable { mutableStateOf(false) }
+    val initialQueryTrimmed = initialQuery?.trim().orEmpty()
+    var query by rememberSaveable(initialQueryTrimmed) {
+        mutableStateOf(initialQueryTrimmed)
+    }
+    var isSearching by rememberSaveable(initialQueryTrimmed) {
+        mutableStateOf(initialQueryTrimmed.isNotBlank())
+    }
     var showVoiceSearch by rememberSaveable { mutableStateOf(false) }
     var selectedFilter by rememberSaveable { mutableStateOf(0) }
+
+    LaunchedEffect(initialQueryTrimmed) {
+        if (initialQueryTrimmed.isNotBlank()) onSearch(initialQueryTrimmed)
+    }
 
     LaunchedEffect(Unit) {
         snapshotFlow { query }
@@ -243,11 +258,9 @@ private fun ScreenContent(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
+    // The navbar is the first item of the page's scrollable content: it scrolls away
+    // with the page instead of staying pinned to the screen, and has no dark fill.
+    val searchTopBar: @Composable () -> Unit = {
         CorusMainTopBar(
             labels = listOf(
                 stringResource(R.string.title_home),
@@ -272,9 +285,16 @@ private fun ScreenContent(
                 }
             }
         )
+    }
 
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+    ) {
         if (!isSearching) {
             SearchDiscoveryContent(
+                header = searchTopBar,
                 query = query,
                 suggestions = suggestions,
                 selectedFilter = selectedFilter,
@@ -292,7 +312,13 @@ private fun ScreenContent(
                 onCategoryClick = { category ->
                     val browseCategory = category.category
                     if (browseCategory != null && browseCategory.browseUrl.isNotBlank()) {
-                        onNavigateTo(Destination.CategoryBrowse(browseCategory))
+                        onNavigateTo(
+                            Destination.CategoryBrowse(
+                                category = browseCategory,
+                                title = category.title,
+                                key = category.key
+                            )
+                        )
                     } else {
                         onRequestSearch(category.title)
                     }
@@ -300,6 +326,7 @@ private fun ScreenContent(
             )
         } else {
             SearchResultsContent(
+                header = searchTopBar,
                 query = query,
                 suggestions = suggestions,
                 results = results,
@@ -373,7 +400,7 @@ private fun SearchField(
             .corusFocusSurface(
                 focused = fieldFocused,
                 shape = fieldShape,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             )
             .padding(horizontal = CorusSpace.GutterMD),
         verticalAlignment = Alignment.CenterVertically,
@@ -527,33 +554,30 @@ private fun SearchHeader(
     onQueryChange: (String) -> Unit,
     onRequestSearch: (String) -> Unit,
     onVoiceSearch: () -> Unit,
-    onFilterSelected: (Int) -> Unit
+    onFilterSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = CorusSpace.PageMargin),
+        modifier = modifier
+            .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
     ) {
-        Row(
+        // The old 1.1f/1f split squeezed the filter row and clipped the last
+        // chip ("Gamepad supported") on the STB. Full-width rows keep both the
+        // search field and every filter reachable.
+        SearchField(
+            query = query,
+            onQueryChange = onQueryChange,
+            onRequestSearch = onRequestSearch,
+            onVoiceSearch = onVoiceSearch,
+            modifier = Modifier.width(CorusSize.SearchFieldWidth)
+        )
+        SearchFilters(
+            selectedFilter = selectedFilter,
+            onFilterSelected = onFilterSelected,
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
-        ) {
-            SearchField(
-                query = query,
-                onQueryChange = onQueryChange,
-                onRequestSearch = onRequestSearch,
-                onVoiceSearch = onVoiceSearch,
-                modifier = Modifier.weight(1.1f)
-            )
-            SearchFilters(
-                selectedFilter = selectedFilter,
-                onFilterSelected = onFilterSelected,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(0.dp)
-            )
-        }
+            contentPadding = PaddingValues(0.dp)
+        )
         SearchSuggestions(
             suggestions = suggestions,
             query = query,
@@ -565,26 +589,29 @@ private fun SearchHeader(
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun SearchDiscoveryContent(
+    header: @Composable () -> Unit,
     query: String,
     suggestions: List<SearchSuggestEntry>,
     selectedFilter: Int,
     recentApps: List<CorusSearchApp>,
     recommendedApps: List<CorusSearchApp>,
-    categories: List<CorusSearchCategory>,
+    categories: List<CorusTvCategory>,
     onQueryChange: (String) -> Unit,
     onRequestSearch: (String) -> Unit,
     onVoiceSearch: () -> Unit,
     onFilterSelected: (Int) -> Unit,
     onSearchAppClick: (CorusSearchApp) -> Unit,
-    onCategoryClick: (CorusSearchCategory) -> Unit
+    onCategoryClick: (CorusTvCategory) -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = CorusSpace.PageMargin + CorusSpace.NavbarClearance),
+            .padding(bottom = CorusSpace.PageMargin),
         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
     ) {
+        header()
+
         SearchHeader(
             query = query,
             suggestions = suggestions,
@@ -592,7 +619,8 @@ private fun SearchDiscoveryContent(
             onQueryChange = onQueryChange,
             onRequestSearch = onRequestSearch,
             onVoiceSearch = onVoiceSearch,
-            onFilterSelected = onFilterSelected
+            onFilterSelected = onFilterSelected,
+            modifier = Modifier.padding(horizontal = CorusSpace.PageMargin)
         )
 
         Column(
@@ -604,25 +632,29 @@ private fun SearchDiscoveryContent(
                 style = CorusType.HeadlineMd,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            val categoryRows = (categories.size + 2) / 3
-            val categoryGridHeight = (
-                categoryRows * 132 + (categoryRows - 1).coerceAtLeast(0) * 16
-                ).dp
-            LazyVerticalGrid(
-                modifier = Modifier.height(categoryGridHeight),
-                columns = GridCells.Fixed(3),
-                userScrollEnabled = false,
-                horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
+            // Intrinsic rows instead of a hard-coded LazyVerticalGrid height. The old
+            // 132 dp tile calculation left no room for the app rows below on the STB.
+            Column(
                 verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
             ) {
-                gridItems(items = categories, key = { it.title }) { category ->
-                    CorusCategoryTile(
-                        label = category.title,
-                        subtitle = category.subtitle,
-                        imageUrl = category.imageUrl,
-                        iconRes = category.iconRes,
-                        onClick = { onCategoryClick(category) }
-                    )
+                categories.chunked(CATEGORY_COLUMNS).forEach { row ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+                    ) {
+                        row.forEach { category ->
+                            CorusCategoryTile(
+                                modifier = Modifier.weight(1f),
+                                label = category.title,
+                                subtitle = category.subtitle,
+                                imageUrl = category.imageUrl,
+                                iconRes = category.iconRes,
+                                onClick = { onCategoryClick(category) }
+                            )
+                        }
+                        repeat(CATEGORY_COLUMNS - row.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }
@@ -688,7 +720,9 @@ private fun SearchDiscoveryContent(
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun SearchResultsContent(
+    header: @Composable () -> Unit,
     query: String,
     suggestions: List<SearchSuggestEntry>,
     results: LazyPagingItems<App>,
@@ -703,46 +737,58 @@ private fun SearchResultsContent(
     onAppClick: (App) -> Unit,
     onSearchAppClick: (CorusSearchApp) -> Unit = {}
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = CorusSpace.NavbarClearance),
+    LazyVerticalGrid(
+        modifier = Modifier.fillMaxSize(),
+        columns = GridCells.Adaptive(minSize = CorusTv.GridCardMinWidth),
+        contentPadding = PaddingValues(
+            start = CorusSpace.PageMargin,
+            end = CorusSpace.PageMargin,
+            bottom = CorusSpace.PageMargin
+        ),
+        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
         verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
     ) {
-        SearchHeader(
-            query = query,
-            suggestions = suggestions,
-            selectedFilter = selectedFilter,
-            onQueryChange = onQueryChange,
-            onRequestSearch = onRequestSearch,
-            onVoiceSearch = onVoiceSearch,
-            onFilterSelected = onFilterSelected
-        )
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            header()
+        }
+
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            SearchHeader(
+                query = query,
+                suggestions = suggestions,
+                selectedFilter = selectedFilter,
+                onQueryChange = onQueryChange,
+                onRequestSearch = onRequestSearch,
+                onVoiceSearch = onVoiceSearch,
+                onFilterSelected = onFilterSelected
+            )
+        }
 
         if (recommendedApps.isNotEmpty()) {
-            Column(
-                modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
-                verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
-            ) {
-                Text(
-                    text = stringResource(R.string.corus_because_you_searched, query),
-                    style = CorusType.HeadlineMd,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                FlowRow(
-                    maxItemsInEachRow = 4,
-                    horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
-                    verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterSM)
                 ) {
-                    recommendedApps.take(4).forEach { app ->
-                        CorusAppCard(
-                            modifier = Modifier.width(CorusTv.CardWidth),
-                            title = app.title,
-                            subtitle = app.subtitle,
-                            iconUrl = app.thumbnailUrl,
-                            fallbackIconUrl = app.iconUrl,
-                            onClick = { onSearchAppClick(app) }
-                        )
+                    Text(
+                        text = stringResource(R.string.corus_because_you_searched, query),
+                        style = CorusType.HeadlineMd,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    FlowRow(
+                        maxItemsInEachRow = 4,
+                        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
+                        verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
+                    ) {
+                        recommendedApps.take(4).forEach { app ->
+                            CorusAppCard(
+                                modifier = Modifier.width(CorusTv.CardWidth),
+                                title = app.title,
+                                subtitle = app.subtitle,
+                                iconUrl = app.thumbnailUrl,
+                                fallbackIconUrl = app.iconUrl,
+                                onClick = { onSearchAppClick(app) }
+                            )
+                        }
                     }
                 }
             }
@@ -752,146 +798,147 @@ private fun SearchResultsContent(
         val hasCatalogResults = fdroidResults.isNotEmpty() || githubResults.isNotEmpty()
         when {
             refreshState is LoadState.Loading && !hasCatalogResults ->
-                ContainedLoadingIndicator()
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    ContainedLoadingIndicator()
+                }
 
-            refreshState is LoadState.Error && !hasCatalogResults -> Placeholder(
-                modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
-                painter = painterResource(R.drawable.ic_refresh),
-                message = stringResource(R.string.error),
-                actionLabel = stringResource(R.string.action_retry),
-                onAction = { results.retry() }
-            )
+            refreshState is LoadState.Error && !hasCatalogResults ->
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp)
+                    ) {
+                        Placeholder(
+                            painter = painterResource(R.drawable.ic_refresh),
+                            message = stringResource(R.string.error),
+                            actionLabel = stringResource(R.string.action_retry),
+                            onAction = { results.retry() }
+                        )
+                    }
+                }
 
-            results.itemCount == 0 && !hasCatalogResults -> Placeholder(
-                modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
-                painter = painterResource(R.drawable.ic_disclaimer),
-                message = stringResource(R.string.no_apps_available)
-            )
+            results.itemCount == 0 && !hasCatalogResults ->
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(320.dp)
+                    ) {
+                        Placeholder(
+                            painter = painterResource(R.drawable.ic_disclaimer),
+                            message = stringResource(R.string.no_apps_available)
+                        )
+                    }
+                }
 
             else -> {
                 if (refreshState is LoadState.Loading) {
-                    ContainedLoadingIndicator()
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ContainedLoadingIndicator()
+                    }
                 }
                 if (refreshState is LoadState.Error) {
-                    Placeholder(
-                        modifier = Modifier.padding(horizontal = CorusSpace.PageMargin),
-                        painter = painterResource(R.drawable.ic_refresh),
-                        message = stringResource(R.string.error),
-                        actionLabel = stringResource(R.string.action_retry),
-                        onAction = { results.retry() }
-                    )
-                }
-                SearchResultGrid(
-                    results = results,
-                    fdroidResults = fdroidResults,
-                    githubResults = githubResults,
-                    onAppClick = onAppClick
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.SearchResultGrid(
-    results: LazyPagingItems<App>,
-    fdroidResults: List<App>,
-    githubResults: List<App>,
-    onAppClick: (App) -> Unit
-) {
-    LazyVerticalGrid(
-        modifier = Modifier
-            .weight(1f)
-            .padding(horizontal = CorusSpace.PageMargin),
-        columns = GridCells.Adaptive(minSize = CorusTv.GridCardMinWidth),
-        contentPadding = PaddingValues(
-            bottom = CorusSpace.PageMargin + CorusSpace.NavbarClearance
-        ),
-        horizontalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD),
-        verticalArrangement = Arrangement.spacedBy(CorusSpace.GutterMD)
-    ) {
-        if (fdroidResults.isNotEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = stringResource(R.string.corus_fdroid_results),
-                    style = CorusType.HeadlineMd,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            gridItems(
-                items = fdroidResults,
-                key = { app -> AppKey(app.packageName, AppSource.FDROID).value }
-            ) { app ->
-                CorusSearchResultCard(
-                    title = app.displayName,
-                    subtitle = app.developerName,
-                    meta = buildString {
-                        append(stringResource(R.string.corus_source_fdroid))
-                        if (app.versionName.isNotBlank()) {
-                            append("  •  ").append(app.versionName)
-                        }
-                    },
-                    iconUrl = app.iconArtwork.url,
-                    fallbackIconUrl = app.iconArtwork.url,
-                    onClick = { onAppClick(app) }
-                )
-            }
-        }
-
-        if (githubResults.isNotEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = stringResource(R.string.corus_github_results),
-                    style = CorusType.HeadlineMd,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            gridItems(
-                items = githubResults,
-                key = { app -> AppKey(app.packageName, AppSource.GITHUB).value }
-            ) { app ->
-                CorusSearchResultCard(
-                    title = app.displayName,
-                    subtitle = app.developerName,
-                    meta = buildString {
-                        append(stringResource(R.string.corus_source_github))
-                        if (app.versionName.isNotBlank()) {
-                            append("  •  ").append(app.versionName)
-                        }
-                    },
-                    iconUrl = app.iconArtwork.url,
-                    fallbackIconUrl = app.iconArtwork.url,
-                    onClick = { onAppClick(app) }
-                )
-            }
-        }
-
-        gridItems(
-            items = (0 until results.itemCount).toList(),
-            key = { resultIndex ->
-                results[resultIndex]?.let { app ->
-                    AppKey(app.packageName, app.appSource()).value
-                } ?: resultIndex
-            }
-        ) { resultIndex ->
-            results[resultIndex]?.let { app ->
-                CorusSearchResultCard(
-                    title = app.displayName,
-                    subtitle = app.developerName,
-                    meta = buildString {
-                        if (app.labeledRating.isNotBlank()) {
-                            append("★ ").append(app.labeledRating).append("  •  ")
-                        }
-                        append(
-                            stringResource(
-                                if (app.isFree) R.string.details_free else R.string.details_paid
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(320.dp)
+                        ) {
+                            Placeholder(
+                                painter = painterResource(R.drawable.ic_refresh),
+                                message = stringResource(R.string.error),
+                                actionLabel = stringResource(R.string.action_retry),
+                                onAction = { results.retry() }
                             )
+                        }
+                    }
+                }
+
+                if (fdroidResults.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            text = stringResource(R.string.corus_fdroid_results),
+                            style = CorusType.HeadlineMd,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                    },
-                    iconUrl = CorusTvCatalog.thumbnailUrl(app) ?: app.iconArtwork.url,
-                    fallbackIconUrl = app.iconArtwork.url,
-                    onClick = { onAppClick(app) }
-                )
+                    }
+                    gridItems(
+                        items = fdroidResults,
+                        key = { app -> AppKey(app.packageName, AppSource.FDROID).value }
+                    ) { app ->
+                        CorusSearchResultCard(
+                            title = app.displayName,
+                            subtitle = app.developerName,
+                            meta = buildString {
+                                append(stringResource(R.string.corus_source_fdroid))
+                                if (app.versionName.isNotBlank()) {
+                                    append("  •  ").append(app.versionName)
+                                }
+                            },
+                            iconUrl = app.iconArtwork.url,
+                            fallbackIconUrl = app.iconArtwork.url,
+                            onClick = { onAppClick(app) }
+                        )
+                    }
+                }
+
+                if (githubResults.isNotEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            text = stringResource(R.string.corus_github_results),
+                            style = CorusType.HeadlineMd,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    gridItems(
+                        items = githubResults,
+                        key = { app -> AppKey(app.packageName, AppSource.GITHUB).value }
+                    ) { app ->
+                        CorusSearchResultCard(
+                            title = app.displayName,
+                            subtitle = app.developerName,
+                            meta = buildString {
+                                append(stringResource(R.string.corus_source_github))
+                                if (app.versionName.isNotBlank()) {
+                                    append("  •  ").append(app.versionName)
+                                }
+                            },
+                            iconUrl = app.iconArtwork.url,
+                            fallbackIconUrl = app.iconArtwork.url,
+                            onClick = { onAppClick(app) }
+                        )
+                    }
+                }
+
+                gridItems(
+                    items = (0 until results.itemCount).toList(),
+                    key = { resultIndex ->
+                        results[resultIndex]?.let { app ->
+                            AppKey(app.packageName, app.appSource()).value
+                        } ?: resultIndex
+                    }
+                ) { resultIndex ->
+                    results[resultIndex]?.let { app ->
+                        CorusSearchResultCard(
+                            title = app.displayName,
+                            subtitle = app.developerName,
+                            meta = buildString {
+                                if (app.labeledRating.isNotBlank()) {
+                                    append("★ ").append(app.labeledRating).append("  •  ")
+                                }
+                                append(
+                                    stringResource(
+                                        if (app.isFree) R.string.details_free else R.string.details_paid
+                                    )
+                                )
+                            },
+                            iconUrl = CorusTvCatalog.thumbnailUrl(app) ?: app.iconArtwork.url,
+                            fallbackIconUrl = app.iconArtwork.url,
+                            onClick = { onAppClick(app) }
+                        )
+                    }
+                }
             }
         }
     }
